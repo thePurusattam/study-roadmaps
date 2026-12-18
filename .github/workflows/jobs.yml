@@ -1,0 +1,35 @@
+name: Job finder
+# Runs on GitHub's free runners — no Claude credits used.
+on:
+  schedule:
+    - cron: "43 1 * * *"    # 07:13 IST
+    - cron: "43 13 * * *"   # 19:13 IST
+  workflow_dispatch: {}      # "Run workflow" button in the Actions tab
+permissions:
+  contents: write
+concurrency: { group: job-finder, cancel-in-progress: false }
+jobs:
+  crawl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip, cache-dependency-path: jobs/requirements.txt }
+      - run: pip install -r jobs/requirements.txt
+      - name: Crawl
+        env:
+          DOB: ${{ secrets.DOB }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          ADZUNA_APP_ID: ${{ secrets.ADZUNA_APP_ID }}
+          ADZUNA_APP_KEY: ${{ secrets.ADZUNA_APP_KEY }}
+          JOOBLE_KEY: ${{ secrets.JOOBLE_KEY }}
+        run: python jobs/crawl.py
+      - name: Save jobs.json
+        run: |
+          git config user.name "job-finder[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add jobs.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Jobs: update $(date -u +%F' '%H:%M)"
+          for i in 1 2 3; do git pull --rebase -X theirs && git push && break; sleep 5; done

@@ -284,3 +284,33 @@ main { max-width: 1120px; margin: 0 auto; padding: 24px 20px 64px; outline: none
 .footer-text p { margin: 0; }
 .footer-links a { color: var(--ink); }
 kbd { font: inherit; font-size: 12px; padding: 1px 6px; border: 1px solid var(--line); border-radius: 5px; background: var(--bg-soft); }
+
+/* Jobs */
+.job-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0 18px; }
+.chk { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--ink-soft); }
+.job-count { margin-left: auto; font-size: 13px; color: var(--ink-soft); }
+.jobs { list-style: none; padding: 0; margin: 0 0 28px; display: grid; gap: 12px; }
+.job { border: 1.5px solid var(--line); border-radius: 14px; padding: 14px 16px; background: var(--bg); box-shadow: var(--shadow); }
+.job.applied { background: var(--done); border-color: transparent; }
+.job.hidden { opacity: .55; }
+.job-top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.job-src { font-size: 12px; color: var(--ink-soft); margin-left: auto; }
+.job h3 { margin: 8px 0 2px; font-size: 16px; line-height: 1.35; }
+.job h3 a { text-decoration: none; }
+.job h3 a:hover { text-decoration: underline; }
+.job-meta { margin: 0; font-size: 14px; color: var(--ink-soft); }
+.job-meta .due { color: #d93025; }
+.job-why { margin: 4px 0 10px; font-size: 13px; color: var(--ink-soft); }
+.job-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.job-actions .btn { padding: 6px 12px; font-size: 13px; }
+.chip.ok { background: var(--done); color: var(--done-ink); border-color: transparent; }
+.chip.warn { background: #fff3cd; color: #7a5a00; border-color: transparent; }
+.chip.new { background: var(--node); color: #111; border-color: #111; }
+@media (prefers-color-scheme: dark) { .chip.warn { background: #3d3214; color: #f2d58a; } }
+.link-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.link-row .btn { font-size: 13px; padding: 6px 10px; }
+#j-note { width: 100%; font: inherit; font-size: 14px; padding: 10px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--bg-soft); color: var(--ink); resize: vertical; }
+.src-list { list-style: none; padding: 0; margin: 10px 0; display: grid; gap: 4px; font-size: 13px; }
+.src-list li::before { content: "● "; }
+.src-list .ok::before { color: #1e8e3e; }
+.src-list .bad::before { color: #d93025; }

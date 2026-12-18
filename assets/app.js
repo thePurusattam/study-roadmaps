@@ -69,7 +69,7 @@
 
   // ── nav ──
   function renderNav(active) {
-    $("#topnav").innerHTML = [`<a href="#/" class="${!active ? "active" : ""}">Home</a>`, ...TRACKS.map(t => `<a href="#/${t.id}" class="${active === t.id ? "active" : ""}">${esc(t.title)}</a>`)].join("");
+    $("#topnav").innerHTML = [`<a href="#/" class="${!active ? "active" : ""}">Home</a>`, ...TRACKS.map(t => `<a href="#/${t.id}" class="${active === t.id ? "active" : ""}">${esc(t.title)}</a>`), `<a href="#/jobs" class="${active === "jobs" ? "active" : ""}">Jobs</a>`].join("");
   }
 
   // ── home ──
@@ -103,6 +103,7 @@
         <section class="panel system">
           <div class="panel-head"><h2>Your system</h2></div>
           <a class="sys" href="${LINKS.tasks}" target="_blank" rel="noopener"><b>Google Tasks</b><span>“Daily to do list” for today · “🗺 Roadmap 2027” for every milestone below</span></a>
+          <a class="sys" href="#/jobs"><b>Jobs</b><span>New government notices you qualify for and fresher jobs, found twice a day</span></a>
           <a class="sys" href="${LINKS.notion}" target="_blank" rel="noopener"><b>Notion · Command Center</b><span>Your moves by month, day template, logs and the nightly report</span></a>
           <p class="sys-note">Tick a milestone in Google Tasks and it shows ✓ here after the nightly sync${synced.updated ? ` (last: ${esc(new Date(synced.updated).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }))})` : ""}. Topic ticks on this site stay in this browser.</p>
         </section>
@@ -421,11 +422,109 @@
     setTimeout(() => d.remove(), 2200);
   }
 
+  // ── jobs: jobs.json is written twice a day by the GitHub Action in .github/workflows/jobs.yml ──
+  const JSTORE = "jobs.state.v1";
+  let jstate = {};
+  try { jstate = JSON.parse(localStorage.getItem(JSTORE) || "{}"); } catch { jstate = {}; }
+  const jsave = () => { try { localStorage.setItem(JSTORE, JSON.stringify(jstate)); } catch {} };
+  jstate.marks = jstate.marks || {}; jstate.view = jstate.view || { kind: "govt", hideDone: true, onlyEligible: false };
+  jstate.note = jstate.note ?? "Hi, I'm Purusattam Mandal, an MCA (AI & ML) student at Chandigarh University (BCA 2023), graduating in 2027. I build with Python, FastAPI, React and Node.js, and I'd like to apply for this role.";
+  let jobsData = null;
+  const SEARCHES = [
+    ["LinkedIn · Easy Apply, entry level, last 24 h", "https://www.linkedin.com/jobs/search/?keywords=python%20OR%20%22software%20engineer%22%20OR%20%22machine%20learning%22&location=India&f_E=1%2C2&f_TPR=r86400&f_AL=true"],
+    ["LinkedIn · Remote, entry level", "https://www.linkedin.com/jobs/search/?keywords=python%20developer&location=India&f_E=1%2C2&f_WT=2&f_TPR=r604800"],
+    ["Naukri · Python / ML, 0–1 yr", "https://www.naukri.com/python-developer-machine-learning-jobs?experience=0&jobAge=3"],
+    ["Naukri · Kolkata, fresher", "https://www.naukri.com/fresher-jobs-in-kolkata?experience=0&jobAge=3"],
+    ["Unstop · Jobs", "https://unstop.com/jobs"],
+    ["Internshala · Fresher jobs", "https://internshala.com/fresher-jobs/"],
+    ["NCS · Govt portal", "https://www.ncs.gov.in/"],
+    ["Employment News", "https://www.employmentnews.gov.in/"],
+  ];
+  const ago = iso => { if (!iso) return ""; const h = Math.round((Date.now() - new Date(iso)) / 3600000); return h < 1 ? "just now" : h < 24 ? h + " h ago" : Math.round(h / 24) + " days ago"; };
+
+  function renderJobs() {
+    renderNav("jobs");
+    const v = jstate.view, d = jobsData;
+    if (!d) { $("#app").innerHTML = `<section class="hero"><h1>Jobs</h1><p>Loading…</p></section>`; return; }
+    const all = d.jobs || [];
+    const todayIso = new Date().toISOString().slice(0, 10);
+    const list = all.filter(j => (v.kind === "all" || j.kind === v.kind)
+      && !(v.hideDone && ["applied", "hidden"].includes(jstate.marks[j.id]))
+      && !(v.onlyEligible && j.verdict !== "eligible"))
+      .sort((a, b) => (b.first_seen || "").localeCompare(a.first_seen || "") || (a.verdict === "eligible" ? -1 : 1) - (b.verdict === "eligible" ? -1 : 1));
+    const count = k => all.filter(j => j.kind === k && !jstate.marks[j.id]).length;
+    const applied = Object.values(jstate.marks).filter(x => x === "applied").length;
+    const card = j => {
+      const m = jstate.marks[j.id], left = j.last_date ? daysTo(j.last_date) : null;
+      return `<li class="job ${m || ""}" data-id="${esc(j.id)}">
+        <div class="job-top">
+          <span class="chip ${j.verdict === "eligible" ? "ok" : "warn"}">${j.verdict === "eligible" ? "You qualify" : "Check eligibility"}</span>
+          ${j.first_seen === todayIso ? `<span class="chip new">New</span>` : ""}
+          ${j.official ? `<span class="chip">Official site</span>` : ""}
+          <span class="job-src">${esc(j.source)} · found ${esc(fmt(j.first_seen, { day: "numeric", month: "short" }))}</span>
+        </div>
+        <h3><a href="${esc(j.url)}" target="_blank" rel="noopener" data-apply>${esc(j.title)}</a></h3>
+        <p class="job-meta">${esc(j.org || "")}${j.location ? " · " + esc(j.location) : ""}${j.last_date ? ` · <b class="${left <= 5 ? "due" : ""}">Last date ${esc(fmt(j.last_date))}${left >= 0 ? ` (${left} days)` : ""}</b>` : ""}</p>
+        <p class="job-why">${esc((j.why || []).join(" · "))}</p>
+        <div class="job-actions">
+          <a class="btn" href="${esc(j.url)}" target="_blank" rel="noopener" data-apply>Open &amp; apply ↗</a>
+          <button class="btn ghost" data-copy>Copy my note</button>
+          <button class="btn ghost" data-mark="applied">${m === "applied" ? "✓ Applied" : "Mark applied"}</button>
+          <button class="btn ghost" data-mark="hidden">${m === "hidden" ? "Hidden" : "Not for me"}</button>
+        </div>
+      </li>`;
+    };
+    const src = Object.entries(d.sources || {});
+    $("#app").innerHTML = `
+      <section class="hero">
+        <h1>Jobs</h1>
+        <p>New government notices you qualify for and fresher-level jobs, collected twice a day (7:13 and 19:13). ${d.updated ? "Last run " + esc(ago(d.updated)) + "." : "First run hasn't happened yet."}${d.age ? ` Age checks use ${d.age} years, ${esc(d.category)} category.` : " Age limits aren't checked until the DOB secret is added."}</p>
+      </section>
+      <div class="filters job-filters">
+        ${[["govt", "Government", count("govt")], ["private", "Private", count("private")], ["all", "All", count("govt") + count("private")]].map(([k, l, n]) => `<button aria-pressed="${v.kind === k}" data-kind="${k}">${l} · ${n}</button>`).join("")}
+        <label class="chk"><input type="checkbox" id="j-elig" ${v.onlyEligible ? "checked" : ""}> Only “You qualify”</label>
+        <label class="chk"><input type="checkbox" id="j-done" ${v.hideDone ? "checked" : ""}> Hide applied &amp; hidden</label>
+        <span class="job-count">${applied} applied</span>
+      </div>
+      ${list.length ? `<ul class="jobs">${list.map(card).join("")}</ul>` : `<p class="empty">Nothing here yet${d.updated ? " — new jobs show up after the next run" : ""}.</p>`}
+      <div class="home-grid">
+        <section class="panel">
+          <div class="panel-head"><h2>Search the big boards</h2><span>filters already set</span></div>
+          <div class="link-row">${SEARCHES.map(([l, u]) => `<a class="btn ghost" href="${u}" target="_blank" rel="noopener">${esc(l)} ↗</a>`).join("")}</div>
+        </section>
+        <section class="panel">
+          <div class="panel-head"><h2>Your apply note</h2><span>“Copy my note” copies this</span></div>
+          <textarea id="j-note" rows="5">${esc(jstate.note)}</textarea>
+        </section>
+      </div>
+      <details class="note"><summary><b>Sources</b> — ${src.filter(([, s]) => s.ok).length} of ${src.length} working</summary>
+        <ul class="src-list">${src.map(([k, s]) => `<li class="${s.ok ? "ok" : "bad"}"><b>${esc(k)}</b> ${s.n} items ${s.err ? "· " + esc(s.err) : ""}</li>`).join("")}</ul>
+        <p>Add or remove sources in <code>jobs/sources.yml</code>; change the filters in <code>jobs/profile.yml</code>.</p>
+      </details>`;
+    const app = $("#app");
+    app.querySelectorAll("[data-kind]").forEach(b => b.onclick = () => { v.kind = b.dataset.kind; jsave(); renderJobs(); });
+    $("#j-elig").onchange = e => { v.onlyEligible = e.target.checked; jsave(); renderJobs(); };
+    $("#j-done").onchange = e => { v.hideDone = e.target.checked; jsave(); renderJobs(); };
+    $("#j-note").oninput = e => { jstate.note = e.target.value; jsave(); };
+    app.querySelectorAll(".job").forEach(li => {
+      const id = li.dataset.id;
+      li.querySelectorAll("[data-mark]").forEach(b => b.onclick = () => { const k = b.dataset.mark; if (jstate.marks[id] === k) delete jstate.marks[id]; else jstate.marks[id] = k; jsave(); renderJobs(); });
+      li.querySelector("[data-copy]").onclick = async () => { try { await navigator.clipboard.writeText(jstate.note); toast("Note copied — paste it into the form"); } catch { toast("Couldn't copy"); } };
+      li.querySelectorAll("[data-apply]").forEach(a => a.addEventListener("click", () => setTimeout(() => toast("Applied? Tap “Mark applied” when done"), 400)));
+    });
+  }
+  function loadJobs() {
+    fetch("jobs.json?ts=" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.json() : { jobs: [], sources: {} })
+      .catch(() => ({ jobs: [], sources: {} }))
+      .then(d => { jobsData = d; if ((location.hash || "").startsWith("#/jobs")) renderJobs(); });
+  }
+
   // ── router: #/track · #/track/timeline · #/track/resources · #/track/section · #/track/section/topic ──
   function route() {
     const [, id, part, sub] = (location.hash || "#/").split("/");
     const t = TRACKS.find(x => x.id === id);
     $("#drawer").classList.remove("open"); $("#scrim").hidden = true;
+    if (id === "jobs") { if (!jobsData) loadJobs(); renderJobs(); window.scrollTo(0, 0); return; }
     if (!t) { renderHome(); window.scrollTo(0, 0); return; }
     const tab = part === "timeline" || part === "resources" ? part : "roadmap";
     renderTrack(t, tab);

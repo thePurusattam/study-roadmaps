@@ -1,0 +1,89 @@
+# Job finder settings. Edit this file on GitHub to change what you see.
+# Your date of birth is NOT stored here (this repo is public): add it as the
+# repository secret DOB (format 2002-06-27) and the age limits get checked.
+
+category: GEN        # GEN / EWS / OBC / SC / ST / PwBD — only used for age relaxation
+relaxation_years: { GEN: 0, EWS: 0, OBC: 3, SC: 5, ST: 5, PwBD: 10 }
+home_state: West Bengal
+
+# A government notice counts as a match when its text has one of these…
+gov_qualifies:
+  - '\bMCA\b'
+  - '\bBCA\b'
+  - 'computer application'
+  - 'any (graduate|degree|discipline)'
+  - 'graduat(e|ion) (in|from) any'
+  - "bachelor'?s degree"
+  - '\bgraduation\b'
+  - '\bgraduates?\b'
+  - 'post ?graduat'
+  - '\bPG\b'
+  - 'computer science'
+  - '\bIT\b'
+# …and is dropped when its title has one of these.
+gov_exclude:
+  - 'result'
+  - 'admit card'
+  - 'answer key'
+  - 'syllabus'
+  - 'cut ?off'
+  - 'merit list'
+  - 'nurs'
+  - 'MBBS'
+  - 'medical officer'
+  - 'pharmac'
+  - '\bLLB\b|law officer|judicial|civil judge'
+  - 'B\.?Ed'
+  - 'driver'
+  - 'constable'
+  - 'agniveer|agnipath'
+  - 'sports quota'
+  - 'apprentice'
+  - 'ITI\b'
+  - 'stenographer'
+
+# Private jobs: keep when the title matches one of these…
+private_keywords:
+  - python
+  - fastapi
+  - django
+  - react
+  - node
+  - full ?stack
+  - back ?end
+  - front ?end
+  - software (engineer|developer)
+  - \bSDE\b
+  - developer
+  - machine learning
+  - \bML\b
+  - \bAI\b
+  - data (analyst|scientist|engineer)
+  - business analyst
+  - \bQA\b|test engineer|tester
+  - pre-?sales
+  - graduate engineer trainee|\bGET\b
+  - trainee
+  - fresher
+# …and drop it when the title or text has one of these.
+private_exclude:
+  - senior
+  - '\bsr\.?\b'
+  - lead
+  - manager
+  - principal
+  - staff
+  - architect
+  - director
+  - head of
+  - '\b([4-9]|1[0-9])\+? ?(yrs|years)'
+# Good locations (remote jobs always pass).
+locations_ok: [remote, india, kolkata, west bengal, chandigarh, mohali, bengaluru, bangalore, hyderabad, pune, noida, gurugram, delhi, work from home, wfh, anywhere]
+
+# Search words for the private job APIs.
+private_queries:
+  - python developer fresher
+  - software engineer fresher
+  - machine learning engineer fresher
+  - full stack developer fresher
+  - business analyst fresher
