@@ -374,3 +374,6 @@ kbd { font: inherit; font-size: 12px; padding: 1px 6px; border: 1px solid var(--
   .icon-btn span { display: none; }
   .job-actions .btn { flex: 1; justify-content: center; }
 }
+.tip { margin: 12px 0; padding: 12px 14px; border-radius: 12px; background: var(--node-sub); color: #111; font-size: 14px; }
+.tip a { font-weight: 700; }
+.tip code { background: rgba(0,0,0,.08); padding: 0 4px; border-radius: 4px; }

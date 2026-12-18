@@ -48,6 +48,7 @@ TEACH_OTHER, TEACH_SENIOR, NET_TITLE = rx(P["teaching_other"]), rx(P["teaching_s
 GOV_SENIOR, GOV_IT, LEVEL_HIGH = rx(P["gov_senior"]), rx(P["gov_it"]), rx(P["level_too_high"])
 NEEDS_NET, NEEDS_BED = rx(P["needs_net"]), rx(P["needs_bed"])
 ROLES = [rx(r) for r in P["roles"]]
+FRESH_TEXT = rx(P["fresher_text"])
 FRESH, PRV_X, TOO_EXP = rx(P["fresher_signals"]), rx(P["private_exclude"]), rx(P["too_much_experience"])
 INDIA, REMOTE_OK, REMOTE_NO = rx(P["india_ok"]), rx(P["remote_ok"]), rx(P["remote_blocked"])
 SKILLS = [(s.replace("\\", ""), re.compile(rf"\b{s}(?!\w)", I)) for s in P["skills"]]
@@ -104,14 +105,19 @@ def mkdate(d, mo, y=None):
         return None
 
 
-DATE_RX = re.compile(r"(?:last date|closing date|apply (?:by|till|before|until)|\btill\b|\buntil\b|ends? on|extended (?:till|to|up ?to))"
+DATE_RX = re.compile(r"(?:last date|closing date|apply (?:by|till|before|until)|\btill\b|\buntil\b|\bby\b|ends? on|extended (?:till|to|up ?to)|walk.?in(?: interview)? on)"
                      r"[^0-9a-z]{0,25}(?:[a-z ]{0,12}?)(\d{1,2})(?:st|nd|rd|th)?[\s./-]+([a-z]{3,9}|\d{1,2})\b[\s.,/-]*(\d{4}|\d{2}(?!\d))?", I)
 
 
 RANGE_RX = re.compile(r"\d{1,2}[./-]\d{1,2}[./-]\d{2,4}\s*(?:to|-|–|till)\s*(\d{1,2})[./-](\d{1,2})[./-](\d{2,4})", I)
 
 
+TODAY_RX = re.compile(r"last (?:date|day)(?: is)? today|closes today|last date - today|ends today", I)
+
+
 def find_last_date(text):
+    if TODAY_RX.search(text or ""):
+        return today.isoformat()
     best = None
     for m in RANGE_RX.finditer(text or ""):
         d = mkdate(*m.groups())
@@ -419,7 +425,7 @@ def score_private(j):
     s, why = 30, []
     if "intern" in title.lower():
         why.append("internship")
-    if FRESH.search(title) or FRESH.search(text[:3000]):
+    if FRESH.search(title) or FRESH_TEXT.search(text[:4000]):
         s += 25
         why.append("entry level")
     if india:

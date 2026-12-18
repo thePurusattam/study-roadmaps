@@ -90,6 +90,7 @@ roles:                         # title must match one (role fit)
   - \bQA\b|test engineer|tester|automation test
   - pre-?sales|solutions? engineer|technical support|support engineer
   - graduate engineer trainee|\bGET\b|trainee
+fresher_text: 'new grad|fresher|entry.?level|recent graduates?|early career|campus hir|\b0\s*[-–to]+\s*[12]\s*(yrs|years)|no experience required|batch of 202[5-7]|202[5-7] (batch|graduates|pass.?outs?)'
 fresher_signals: 'junior|\bjr\.?\b|intern|trainee|graduate|entry.?level|associate|fresher|new grad|early career|campus|\b0\s*[-–to]+\s*[12]\s*(yrs|years)|\bI\b$|\b1\b$'
 skills: [python, fastapi, django, flask, react, javascript, typescript, node, express, mongodb, sql, postgres, machine learning, deep learning, pytorch, tensorflow, llm, rag, langchain, pandas, numpy, docker, git, rest api, html, css, java, c\+\+]
 private_exclude: 'sales|recruit|talent|\bHR\b|human resource|marketing|finance|accountant|account (manager|executive)|legal|product manag|\bAM\b|AM/M|compliance|operations|\bmanagement\b|growth|customer success|\bsenior\b|\bsr\.?\b|\blead\b|manager|principal|\bstaff\b|architect|director|head of|\bvp\b|\bIII\b|\bIV\b'

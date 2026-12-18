@@ -593,6 +593,7 @@
         <div class="filters jchips">${chips.map(([k, l]) => `<button aria-pressed="${v.chip === k}" data-chip="${k}">${l}</button>`).join("")}</div>
       </div>
       ${v.tab === "foryou" && closing.length && v.chip === "all" && !v.q ? `<div class="closing"><h2>Closing soon</h2><div class="closing-row">${closing.slice(0, 10).map(j => `<a href="${esc(j.url)}" target="_blank" rel="noopener" style="--k:${KIND[j.kind].color}"><b>${daysLeft(j) === 0 ? "Today" : daysLeft(j) + " d"}</b><span>${esc(j.title)}</span></a>`).join("")}</div></div>` : ""}
+      ${v.tab === "private" && !["Adzuna (Indian boards)", "Jooble (Indian boards)"].some(k => (jobsData.sources[k] || {}).ok) ? `<div class="tip"><b>Only remote and big-company jobs so far.</b> Indian job boards (Naukri, Shine, TimesJobs and more, through Adzuna and Jooble) switch on with two free keys — sign up at <a href="https://developer.adzuna.com/signup" target="_blank" rel="noopener">developer.adzuna.com</a> and <a href="https://jooble.org/api/about" target="_blank" rel="noopener">jooble.org/api/about</a>, then add them as repository secrets <code>ADZUNA_APP_ID</code>, <code>ADZUNA_APP_KEY</code> and <code>JOOBLE_KEY</code>.</div>` : ""}
       ${v.tab === "apps" ? `<div class="pipeline">${STATUSES.filter(([s]) => s !== "hidden").map(([s, l]) => `<button data-chip="${s}" aria-pressed="${v.chip === s}"><b>${stat(s)}</b>${l}</button>`).join('<i aria-hidden="true">→</i>')}</div>` : ""}
       ${list.length ? `<ul class="jobs">${list.slice(0, jshown).map(jobCard).join("")}</ul>
         ${list.length > jshown ? `<button class="btn ghost more" id="jmore">Show ${Math.min(25, list.length - jshown)} more of ${list.length - jshown}</button>` : ""}`
@@ -613,6 +614,7 @@
         <p>Change sources in <code>jobs/sources.yml</code> and what counts as a match in <code>jobs/profile.yml</code> (set <code>has_net: true</code> once you clear UGC-NET).</p>
       </details>`;
     wireJobs(list);
+    const act = $(".jtabs [aria-selected=true]"); if (act) act.scrollIntoView({ inline: "center", block: "nearest" });
   }
 
   function setStatus(id, s) {
