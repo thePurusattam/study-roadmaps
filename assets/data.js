@@ -69,7 +69,7 @@ window.TRACKS = [
         resources: [
           R("course", "The Missing Semester of Your CS Education — MIT", "https://missing.csail.mit.edu/"),
           R("coursera", "Open Source Software Development, Linux and Git — Linux Foundation", "https://www.coursera.org/specializations/oss-development-linux-git"),
-          R("practice", "Linux Journey", "https://linuxjourney.com/"),
+          R("practice", "Linux Journey", "https://labex.io/linuxjourney"),
         ],
       },
       {
