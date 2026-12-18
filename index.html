@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Study Roadmaps — GSoC · UGC-NET · Placement · GATE</title>
+  <meta name="description" content="Step-by-step roadmaps with free resources and timelines for GSoC 2027, UGC-NET June 2027, placements and GATE CS 2028.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23ffe600'/><path d='M30 70V30h22a14 14 0 010 28H30' stroke='%23111' stroke-width='9' fill='none'/></svg>">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#/">
+      <span class="logo" aria-hidden="true">R</span>
+      <span class="brand-name">Study Roadmaps</span>
+    </a>
+    <nav class="topnav" id="topnav" aria-label="Tracks"></nav>
+  </header>
+
+  <main id="app" tabindex="-1"></main>
+
+  <aside class="drawer" id="drawer" aria-hidden="true" role="dialog" aria-labelledby="drawer-title">
+    <div class="drawer-inner">
+      <button class="drawer-close" id="drawer-close" aria-label="Close">×</button>
+      <div id="drawer-body"></div>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim" hidden></div>
+
+  <footer class="footer">
+    <p>Dates marked <em>expected</em> follow last year's cycle — check the official sites when the notice comes out. Progress is saved in this browser only.</p>
+    <div class="footer-actions">
+      <button class="btn ghost" id="export-btn">Export progress</button>
+      <label class="btn ghost" for="import-file">Import progress</label>
+      <input type="file" id="import-file" accept="application/json" hidden>
+    </div>
+  </footer>
+
+  <script src="assets/data.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
