@@ -27,6 +27,7 @@ window.TRACKS = [
       { from: "2027-01-18", to: "2027-01-24", title: "Polish STWebsite: test suite + CI", kind: "study" },
       { from: "2027-01-25", to: "2027-02-07", title: "Polish BaaZ: map, tests, deploy", kind: "study" },
       { from: "2027-02-08", to: "2027-02-14", title: "Vidhaan: understand, credit, one PR", kind: "study" },
+      { from: "2027-02-14", title: "All 4 repos polished, live and pinned", kind: "deadline" },
       { from: "2027-02-15", to: "2027-03-14", title: "Build 1: booking + payments SaaS", kind: "study" },
       { from: "2027-03-14", title: "Build 1 live with a real business", kind: "deadline" },
       { from: "2027-03-15", to: "2027-04-11", title: "Build 2: AI business agent with evals", kind: "study" },

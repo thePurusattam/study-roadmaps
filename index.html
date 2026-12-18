@@ -2,11 +2,14 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Study Roadmaps — Projects · GSoC · UGC-NET · Placement · GATE</title>
-  <meta name="description" content="Step-by-step roadmaps with free resources and timelines for GSoC 2027, UGC-NET June 2027, placements and GATE CS 2028.">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23ffe600'/><path d='M30 70V30h22a14 14 0 010 28H30' stroke='%23111' stroke-width='9' fill='none'/></svg>">
-  <link rel="stylesheet" href="assets/style.css?v=20261218d">
+  <meta name="description" content="Step-by-step roadmaps with free resources and timelines for projects, GSoC 2027, UGC-NET June 2027, placements and GATE CS 2028.">
+  <meta name="theme-color" content="#ffe600">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="assets/style.css?v=20261218e">
 </head>
 <body>
   <header class="topbar">
@@ -28,7 +31,11 @@
   <div class="scrim" id="scrim" hidden></div>
 
   <footer class="footer">
-    <p>Dates marked <em>expected</em> follow last year's cycle — check the official sites when the notice comes out. Progress is saved in this browser only.</p>
+    <div class="footer-text">
+      <p>Dates marked <em>expected</em> follow last year's cycle — check the official sites when the notice comes out. Topic ticks are saved in this browser; use Export and Import to move them to another device.</p>
+      <p id="sync-line">Milestones sync from Google Tasks every night.</p>
+      <p class="footer-links"><a href="https://tasks.google.com/" target="_blank" rel="noopener">Google Tasks</a> · <a href="https://www.notion.so/4168e60c56388174ae9edc5650c36d1e" target="_blank" rel="noopener">Notion Command Center</a> · Press <kbd>/</kbd> to search</p>
+    </div>
     <div class="footer-actions">
       <button class="btn ghost" id="export-btn">Export progress</button>
       <label class="btn ghost" for="import-file">Import progress</label>
@@ -36,7 +43,7 @@
     </div>
   </footer>
 
-  <script src="assets/data.js?v=20261218d"></script>
-  <script src="assets/app.js?v=20261218d"></script>
+  <script src="assets/data.js?v=20261218e"></script>
+  <script src="assets/app.js?v=20261218e"></script>
 </body>
 </html>

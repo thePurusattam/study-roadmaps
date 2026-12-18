@@ -15,6 +15,19 @@
   const secKey = (t, s) => `${t.id}:${s.id}`;
   const topKey = (t, s, i) => `${t.id}:${s.id}:${i}`;
 
+  // ── links to the rest of the system ──
+  const SITE = "https://thepurusattam.github.io/study-roadmaps/";
+  const LINKS = {
+    notion: "https://www.notion.so/4168e60c56388174ae9edc5650c36d1e",
+    tasks: "https://tasks.google.com/",
+  };
+
+  // ── milestones synced from Google Tasks (status.json is written by the nightly sync) ──
+  const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40);
+  const mkey = (t, it) => `${t.id}:${it.from}:${slug(it.title)}`;
+  let synced = { done: [], updated: null };
+  const isSynced = (t, it) => synced.done.includes(mkey(t, it));
+
   function stats(t) {
     let total = 0, done = 0;
     for (const s of t.sections) {
@@ -77,7 +90,23 @@
       <section class="hero">
         <h1>${["One", "Two", "Three", "Four", "Five", "Six"][TRACKS.length - 1] || TRACKS.length} tracks, one plan:<br>Jan 2027 → Feb 2028</h1>
         <p>Every track is a roadmap of topics with free resources — YouTube, NPTEL, MIT, Coursera through CU, and practice sites — and its own timeline. Click any box to open its resources and mark it done.</p>
+        <div class="search">
+          <input id="q" type="search" placeholder="Search every topic — e.g. BM25, deadlock, Razorpay  ( / )" aria-label="Search topics" autocomplete="off">
+          <ul id="q-results" class="q-results" hidden></ul>
+        </div>
       </section>
+      <div class="home-grid">
+        <section class="panel now">
+          <div class="panel-head"><h2>Now &amp; next</h2><span>${esc(today.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" }))}</span></div>
+          ${nowNext()}
+        </section>
+        <section class="panel system">
+          <div class="panel-head"><h2>Your system</h2></div>
+          <a class="sys" href="${LINKS.tasks}" target="_blank" rel="noopener"><b>Google Tasks</b><span>“Daily to do list” for today · “🗺 Roadmap 2027” for every milestone below</span></a>
+          <a class="sys" href="${LINKS.notion}" target="_blank" rel="noopener"><b>Notion · Command Center</b><span>Your moves by month, day template, logs and the nightly report</span></a>
+          <p class="sys-note">Tick a milestone in Google Tasks and it shows ✓ here after the nightly sync${synced.updated ? ` (last: ${esc(new Date(synced.updated).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }))})` : ""}. Topic ticks on this site stay in this browser.</p>
+        </section>
+      </div>
       <div class="tiles">${tiles}</div>
       <div class="section-title"><h2>Master timeline</h2><span>Bars are study blocks · ◆ deadlines · red ◆ buy mock tests · outlined bars are exams</span></div>
       ${gantt()}
@@ -89,7 +118,54 @@
         <h3>Mock tests</h3>
         <p>Buy them later, at the red markers: UGC-NET around 20 Apr 2027 and GATE around 15 Oct 2027. Placement mocks stay free unless a drive shortlists you. Until then, NPTEL runs free GATE mocks.</p>
       </div>`;
+    wireSearch();
   }
+
+  // Active blocks today, then what's coming in the next 30 days (at least 6 items).
+  function nowNext() {
+    const all = TRACKS.flatMap(t => t.timeline.map(it => ({ t, it })));
+    const active = all.filter(({ it }) => it.to && day(it.from) <= today && day(it.to) >= today);
+    const upcoming = all.filter(({ it }) => day(it.from) > today).sort((a, b) => day(a.it.from) - day(b.it.from));
+    const soon = upcoming.filter(({ it }) => daysTo(it.from) <= 30);
+    const list = [...active, ...(soon.length >= 6 - active.length ? soon : upcoming.slice(0, Math.max(6 - active.length, soon.length)))].slice(0, 9);
+    if (!list.length) return `<p class="empty">Nothing dated in the next month.</p>`;
+    return `<ul class="nn">${list.map(({ t, it }) => {
+      const on = it.to && day(it.from) <= today;
+      const done = isSynced(t, it);
+      return `<li class="${done ? "done" : ""}" style="--accent:${t.color}"><a href="#/${t.id}/timeline">
+        <i aria-hidden="true"></i>
+        <span class="nn-when">${on ? "Now" : esc(fmt(it.from, { day: "numeric", month: "short" }))}</span>
+        <span class="nn-title">${done ? "✓ " : ""}${esc(it.title)}</span>
+        <span class="nn-track">${esc(t.title)} · ${esc(on ? "until " + fmt(it.to, { day: "numeric", month: "short" }) : whenText(it))}</span>
+      </a></li>`;
+    }).join("")}</ul>`;
+  }
+
+  // Search across tracks, sections and topics; results are deep links.
+  const INDEX = TRACKS.flatMap(t => t.sections.flatMap(s => [
+    { t, s, i: null, text: s.title },
+    ...s.topics.map((tp, i) => ({ t, s, i, text: tp })),
+  ]));
+  function wireSearch() {
+    const q = $("#q"), out = $("#q-results");
+    if (!q) return;
+    const run = () => {
+      const v = q.value.trim().toLowerCase();
+      if (v.length < 2) { out.hidden = true; out.innerHTML = ""; return; }
+      const words = v.split(/\s+/);
+      const hits = INDEX.filter(x => words.every(w => (x.text + " " + x.s.title + " " + x.t.title).toLowerCase().includes(w))).slice(0, 12);
+      out.innerHTML = hits.length ? hits.map(x => `<li style="--accent:${x.t.color}"><a href="#/${x.t.id}/${x.s.id}${x.i != null ? "/" + x.i : ""}"><i></i><b>${esc(x.text)}</b><span>${esc(x.t.title)}${x.i != null ? " · " + esc(x.s.title) : ""}</span></a></li>`).join("") : `<li class="none">No topic matches “${esc(q.value)}”.</li>`;
+      out.hidden = false;
+    };
+    q.addEventListener("input", run);
+    q.addEventListener("keydown", e => { if (e.key === "Enter") { const a = out.querySelector("a"); if (a) location.hash = a.getAttribute("href"); } });
+  }
+  document.addEventListener("keydown", e => {
+    if (e.key === "/" && !/input|textarea/i.test(document.activeElement.tagName)) {
+      const q = $("#q");
+      if (q) { e.preventDefault(); q.focus(); } else { location.hash = "#/"; setTimeout(() => $("#q") && $("#q").focus(), 50); }
+    }
+  });
 
   function gantt() {
     const start = day("2027-01-01"), end = day("2028-03-01"), span = end - start;
@@ -114,7 +190,7 @@
         const l = pos(day(it.from)), r = pos(day(it.to));
         return `<div class="g-bar ${it.kind === "exam" ? "exam" : ""}" style="left:${l}%;width:${Math.max(r - l, 0.6)}%;top:${TOP + lane * LANE}px" title="${esc(it.title)} — ${esc(range(it))}"></div>`;
       }).concat(t.timeline.filter(it => !it.to).map(it =>
-        `<div class="g-dot ${it.kind === "buy" ? "buy" : ""}" style="left:${pos(day(it.from))}%;top:${dotTop}px" title="${esc(it.title)} — ${esc(range(it))}"></div>`
+        `<div class="g-dot ${it.kind === "buy" ? "buy" : ""} ${isSynced(t, it) ? "done" : ""}" style="left:${pos(day(it.from))}%;top:${dotTop}px" title="${isSynced(t, it) ? "✓ " : ""}${esc(it.title)} — ${esc(range(it))}"></div>`
       )).join("");
       return `<div class="g-row" style="--accent:${t.color}"><a class="g-label" href="#/${t.id}"><i></i>${esc(t.title)}</a><div class="g-lane" style="min-height:${dotTop + 22}px">${marks}</div></div>`;
     }).join("");
@@ -185,9 +261,10 @@
     const items = [...t.timeline].sort((a, b) => day(a.from) - day(b.from));
     const nx = nextItem(t);
     const kindLabel = { study: "Study", deadline: "Deadline", exam: "Exam / window", buy: "Buy mocks", event: "Event" };
-    return `<ol class="tl">${items.map(it => {
+    return `<p class="tl-note">Milestones are also in Google Tasks → “🗺 Roadmap 2027”. Tick them there; they show ✓ here after the nightly sync.</p><ol class="tl">${items.map(it => {
       const past = day(it.to || it.from) < today;
-      return `<li class="${it.kind} ${past ? "past" : ""} ${it === nx ? "next" : ""}"><div class="tl-date">${esc(range(it))}</div><div class="tl-title">${esc(it.title)}<span class="chip kind">${kindLabel[it.kind] || it.kind}</span></div>${!past ? `<div class="pct" style="justify-content:flex-start">${esc(whenText(it))}</div>` : ""}</li>`;
+      const done = isSynced(t, it);
+      return `<li class="${it.kind} ${past ? "past" : ""} ${done ? "done" : ""} ${it === nx ? "next" : ""}"><div class="tl-date">${esc(range(it))}</div><div class="tl-title">${done ? "✓ " : ""}${esc(it.title)}<span class="chip kind">${kindLabel[it.kind] || it.kind}</span>${done ? `<span class="chip synced">Ticked in Google Tasks</span>` : ""}</div>${!past && !done ? `<div class="pct" style="justify-content:flex-start">${esc(whenText(it))}</div>` : ""}</li>`;
     }).join("")}</ol>`;
   }
 
@@ -218,10 +295,24 @@
     $("#drawer-close").focus();
   }
   function closeDrawer() {
+    const wasOpen = $("#drawer").classList.contains("open");
     $("#drawer").classList.remove("open");
     $("#drawer").setAttribute("aria-hidden", "true");
     $("#scrim").hidden = true;
+    if (wasOpen) setHash(location.hash.split("/").slice(0, 2).join("/"));
     if (lastFocus && document.body.contains(lastFocus)) lastFocus.focus();
+  }
+  // Change the address without re-rendering, so any open box has a link you can copy.
+  function setHash(h) { try { history.replaceState(null, "", h || "#/"); } catch {} }
+  const linkRow = () => `<div class="link-row"><button class="btn ghost small" data-copy>Copy link to this</button></div>`;
+  function wireCopy() {
+    const b = $("#drawer-body [data-copy]");
+    if (!b) return;
+    b.addEventListener("click", async () => {
+      const url = SITE + location.hash;
+      try { await navigator.clipboard.writeText(url); toast("Link copied — paste it into Notion or Google Tasks"); }
+      catch { prompt("Copy this link:", url); }
+    });
   }
   $("#drawer-close").addEventListener("click", closeDrawer);
   $("#scrim").addEventListener("click", closeDrawer);
@@ -250,6 +341,7 @@
       <h2 id="drawer-title">${esc(s.title)}</h2>
       <p class="desc">${esc(s.desc)}</p>
       ${statusRow(key)}
+      ${linkRow()}
       ${s.buy ? `<h3>When to buy</h3><p class="buy-note">${esc(s.when)}. Buy one series only, from a coaching you trust; check that it follows the latest pattern.</p>` : ""}
       ${askBlock(s)}
       <h3>Topics</h3>
@@ -259,6 +351,7 @@
     const render = () => {
       $("#drawer-body").innerHTML = html();
       wireStatus(t, key, el, render);
+      wireCopy();
       $("#drawer-body").querySelectorAll("[data-ti]").forEach(cb => cb.addEventListener("change", () => {
         const i = Number(cb.dataset.ti), k = topKey(t, s, i);
         setS(k, cb.checked ? "done" : "pending");
@@ -273,6 +366,7 @@
       }));
     };
     openDrawer("", el);
+    setHash(`#/${t.id}/${s.id}`);
     render();
   }
 
@@ -287,12 +381,14 @@
       <div class="meta"><span class="chip">${esc(t.title)}</span><span class="chip">${esc(s.title)}</span></div>
       <h2 id="drawer-title">${esc(topic)}</h2>
       ${statusRow(key)}
+      ${linkRow()}
       ${watch.length ? `<h3>Watch (free)</h3><ul class="reslist">${watch.map(resItem).join("")}</ul>` : ""}
       ${read.length ? `<h3>Read &amp; practise</h3><ul class="reslist">${read.map(resItem).join("")}</ul>` : ""}
       ${s.resources.length ? `<h3>From “${esc(s.title)}”</h3><ul class="reslist">${s.resources.map(resItem).join("")}</ul>` : ""}
     </div>`;
-    const render = () => { $("#drawer-body").innerHTML = html(); wireStatus(t, key, el, render); };
+    const render = () => { $("#drawer-body").innerHTML = html(); wireStatus(t, key, el, render); wireCopy(); };
     openDrawer("", el);
+    setHash(`#/${t.id}/${s.id}/${i}`);
     render();
   }
   function R(t, title, url, note) { return { t, title, url, note }; }
@@ -325,14 +421,39 @@
     setTimeout(() => d.remove(), 2200);
   }
 
-  // ── router ──
+  // ── router: #/track · #/track/timeline · #/track/resources · #/track/section · #/track/section/topic ──
   function route() {
-    closeDrawer();
-    const [, id, tab] = (location.hash || "#/").split("/");
+    const [, id, part, sub] = (location.hash || "#/").split("/");
     const t = TRACKS.find(x => x.id === id);
-    if (t) renderTrack(t, tab || "roadmap"); else renderHome();
-    window.scrollTo(0, 0);
+    $("#drawer").classList.remove("open"); $("#scrim").hidden = true;
+    if (!t) { renderHome(); window.scrollTo(0, 0); return; }
+    const tab = part === "timeline" || part === "resources" ? part : "roadmap";
+    renderTrack(t, tab);
+    const s = tab === "roadmap" && part ? t.sections.find(x => x.id === part) : null;
+    if (s) {
+      const i = sub != null && /^\d+$/.test(sub) && Number(sub) < s.topics.length ? Number(sub) : null;
+      const el = i != null ? document.querySelector(`.topic[data-sec="${s.id}"][data-topic="${i}"]`) : document.querySelector(`.node[data-sec="${s.id}"]`);
+      if (el) el.scrollIntoView({ block: "center" });
+      if (i != null) openTopic(t, s, i, el); else openSection(t, s, el);
+    } else window.scrollTo(0, 0);
   }
   window.addEventListener("hashchange", route);
   route();
+
+  // Milestones ticked in Google Tasks (written nightly); re-render once they arrive.
+  fetch("status.json?ts=" + Date.now(), { cache: "no-store" })
+    .then(r => r.ok ? r.json() : null)
+    .then(d => {
+      if (!d || !Array.isArray(d.done)) return;
+      synced = d;
+      const f = $("#sync-line");
+      if (f && d.updated) f.textContent = "Milestones synced from Google Tasks: " + new Date(d.updated).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) + ".";
+      if (!$("#drawer").classList.contains("open")) route();
+    })
+    .catch(() => {});
+
+  // Installable on the phone; works offline with the last copy.
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); });
+  }
 })();
