@@ -74,7 +74,7 @@
     }).join("");
     $("#app").innerHTML = `
       <section class="hero">
-        <h1>Four tracks, one plan:<br>Jan 2027 → Feb 2028</h1>
+        <h1>${["One", "Two", "Three", "Four", "Five", "Six"][TRACKS.length - 1] || TRACKS.length} tracks, one plan:<br>Jan 2027 → Feb 2028</h1>
         <p>Every track is a roadmap of topics with free resources — YouTube, NPTEL, MIT, Coursera through CU, and practice sites — and its own timeline. Click any box to open its resources and mark it done.</p>
       </section>
       <div class="tiles">${tiles}</div>
@@ -99,15 +99,23 @@
     const todayPct = pos(today);
     const todayLabel = today < start ? `Today · ${Math.round((start - today) / DAY)} days to Jan 2027` : "Today";
     const rows = TRACKS.map(t => {
-      const marks = t.timeline.map(it => {
-        if (it.to) {
-          const l = pos(day(it.from)), r = pos(day(it.to));
-          const top = it.kind === "exam" ? 19 : 8 + (hash(it.title) % 4) * 10;
-          return `<div class="g-bar ${it.kind === "exam" ? "exam" : ""}" style="left:${l}%;width:${Math.max(r - l, 0.6)}%;top:${top}px" title="${esc(it.title)} — ${esc(range(it))}"></div>`;
-        }
-        return `<div class="g-dot ${it.kind === "buy" ? "buy" : ""}" style="left:${pos(day(it.from))}%;top:22px" title="${esc(it.title)} — ${esc(range(it))}"></div>`;
-      }).join("");
-      return `<div class="g-row" style="--accent:${t.color}"><a class="g-label" href="#/${t.id}"><i></i>${esc(t.title)}</a><div class="g-lane">${marks}</div></div>`;
+      // Pack bars into lanes so none overlap; deadlines sit on their own line below.
+      const bars = t.timeline.filter(it => it.to).sort((a, b) => day(a.from) - day(b.from));
+      const laneEnds = [], placed = [];
+      for (const it of bars) {
+        const s = day(it.from), e = day(it.to);
+        let lane = laneEnds.findIndex(end => end < s);
+        if (lane === -1) { lane = laneEnds.length; laneEnds.push(e); } else laneEnds[lane] = e;
+        placed.push({ it, lane });
+      }
+      const LANE = 14, TOP = 10, dotTop = TOP + Math.max(laneEnds.length, 1) * LANE + 4;
+      const marks = placed.map(({ it, lane }) => {
+        const l = pos(day(it.from)), r = pos(day(it.to));
+        return `<div class="g-bar ${it.kind === "exam" ? "exam" : ""}" style="left:${l}%;width:${Math.max(r - l, 0.6)}%;top:${TOP + lane * LANE}px" title="${esc(it.title)} — ${esc(range(it))}"></div>`;
+      }).concat(t.timeline.filter(it => !it.to).map(it =>
+        `<div class="g-dot ${it.kind === "buy" ? "buy" : ""}" style="left:${pos(day(it.from))}%;top:${dotTop}px" title="${esc(it.title)} — ${esc(range(it))}"></div>`
+      )).join("");
+      return `<div class="g-row" style="--accent:${t.color}"><a class="g-label" href="#/${t.id}"><i></i>${esc(t.title)}</a><div class="g-lane" style="min-height:${dotTop + 22}px">${marks}</div></div>`;
     }).join("");
     return `<div class="gantt"><div class="gantt-grid">
       <div class="g-head"><div class="g-label">Track</div><div class="g-months" style="grid-template-columns:repeat(${months.length},1fr)">${mcols}</div></div>
@@ -242,6 +250,7 @@
       <p class="desc">${esc(s.desc)}</p>
       ${statusRow(key)}
       ${s.buy ? `<h3>When to buy</h3><p class="buy-note">${esc(s.when)}. Buy one series only, from a coaching you trust; check that it follows the latest pattern.</p>` : ""}
+      ${askBlock(s)}
       <h3>Topics</h3>
       <ul class="topic-checks">${s.topics.map((tp, i) => `<li><label><input type="checkbox" data-ti="${i}" ${getS(topKey(t, s, i)) === "done" ? "checked" : ""}>${esc(tp)}<button class="open-topic" data-open="${i}">resources</button></label></li>`).join("")}</ul>
       ${s.resources.length ? `<h3>Free resources</h3><ul class="reslist">${s.resources.map(resItem).join("")}</ul>` : ""}
@@ -269,16 +278,16 @@
   function openTopic(t, s, i, el) {
     const key = topKey(t, s, i), topic = s.topics[i];
     const suffix = s.topicSuffix ?? (t.id === "net" ? "UGC NET" : t.id === "gate" ? "GATE" : "");
-    const channels = s.topicChannels || t.channels;
+    const channels = s.noSearch ? [] : (s.topicChannels || t.channels);
     const watch = channels.map(ch => R("yt", `“${topic}” — ${ch}`, yt(`${topic} ${suffix} ${ch}`.replace(/\s+/g, " ").trim())));
-    const read = [R("search", `Notes on “${topic}” — GeeksforGeeks`, "https://www.google.com/search?q=" + encodeURIComponent(`site:geeksforgeeks.org ${topic}`))];
+    const read = s.noSearch ? [] : [R("search", `Notes on “${topic}” — GeeksforGeeks`, "https://www.google.com/search?q=" + encodeURIComponent(`site:geeksforgeeks.org ${topic}`))];
     if (t.id === "gate" || t.id === "net") read.push(R("pyq", `Previous questions on “${topic}” — GATE Overflow`, "https://gateoverflow.in/search?q=" + encodeURIComponent(topic)));
     const html = () => `<div style="--accent:${t.color}">
       <div class="meta"><span class="chip">${esc(t.title)}</span><span class="chip">${esc(s.title)}</span></div>
       <h2 id="drawer-title">${esc(topic)}</h2>
       ${statusRow(key)}
-      <h3>Watch (free)</h3><ul class="reslist">${watch.map(resItem).join("")}</ul>
-      <h3>Read &amp; practise</h3><ul class="reslist">${read.map(resItem).join("")}</ul>
+      ${watch.length ? `<h3>Watch (free)</h3><ul class="reslist">${watch.map(resItem).join("")}</ul>` : ""}
+      ${read.length ? `<h3>Read &amp; practise</h3><ul class="reslist">${read.map(resItem).join("")}</ul>` : ""}
       ${s.resources.length ? `<h3>From “${esc(s.title)}”</h3><ul class="reslist">${s.resources.map(resItem).join("")}</ul>` : ""}
     </div>`;
     const render = () => { $("#drawer-body").innerHTML = html(); wireStatus(t, key, el, render); };
@@ -286,6 +295,10 @@
     render();
   }
   function R(t, title, url, note) { return { t, title, url, note }; }
+  function askBlock(s) {
+    if (!s.ask || !s.ask.length) return "";
+    return `<h3>Be ready to answer</h3><ol class="ask">${s.ask.map(q => `<li>${esc(q)}</li>`).join("")}</ol>`;
+  }
 
   // ── export / import ──
   $("#export-btn").addEventListener("click", () => {

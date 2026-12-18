@@ -6,6 +6,169 @@ const yt = q => "https://www.youtube.com/results?search_query=" + encodeURICompo
 const R = (t, title, url, note) => ({ t, title, url, note });
 
 window.TRACKS = [
+  // ───────────────────────────── Projects ─────────────────────────────
+  {
+    id: "projects",
+    title: "Projects 2027",
+    subtitle: "3 big builds + open source, understood line by line",
+    color: "#0f766e",
+    goal: "By 15 Jun 2027: 3 live projects you can explain line by line, plus merged open-source PRs. This is the portfolio for freelance clients and remote jobs.",
+    facts: [
+      "One lane: TypeScript full stack (Next.js, Node, Postgres, Docker) with an AI layer. Python stays for GSoC and coursework.",
+      "Clones of famous apps don't get you hired. Real users, real-time features and AI systems you can measure do.",
+      "Working on someone else's codebase counts for more than another project of your own, so open source is project 4.",
+      "Rule: AI explains, you type the core. No line ships that you can't explain.",
+    ],
+    channels: ["Harkirat Singh", "Piyush Garg", "Hitesh Choudhary"],
+    timeline: [
+      { from: "2026-12-21", to: "2026-12-31", title: "GitHub clean-up: archive, make private, delete empty", kind: "study" },
+      { from: "2027-01-04", to: "2027-01-17", title: "Foundations sprint: TypeScript, Node, Postgres, Next.js, Docker", kind: "study" },
+      { from: "2027-01-18", to: "2027-02-28", title: "Project 1: booking + payments for a local business", kind: "study" },
+      { from: "2027-02-28", title: "Project 1 live with a real business", kind: "deadline" },
+      { from: "2027-03-01", to: "2027-04-20", title: "Project 2: BaaZ v2, route risk + live group rides", kind: "study" },
+      { from: "2027-04-20", title: "Project 2 live, tested on a group ride", kind: "deadline" },
+      { from: "2027-04-21", to: "2027-06-15", title: "Project 3: AI agent for business chat, with evals", kind: "study" },
+      { from: "2027-06-15", title: "Project 3 live with eval results. Freeze for NET", kind: "deadline" },
+      { from: "2027-03-01", to: "2027-06-15", title: "Sell: freelance outreach + remote applications", kind: "study" },
+      { from: "2027-06-30", title: "Portfolio done: 3 pinned projects + PRs", kind: "event" },
+    ],
+    sections: [
+      {
+        id: "cleanup", title: "Clean up your GitHub", when: "21–31 Dec 2026",
+        desc: "Start from an honest profile. Keep only what you will rebuild or can explain. Old repos get archived or made private, empty ones go, and pins wait for the rebuilt projects.",
+        topics: ["Archive BaaZ v1 (rebuilt as Project 2)", "Make both CU Assistant repos private", "Vidhaan: credit the author or unpin", "Delete the empty D.R.O.N.A repo", "Keep STWebsite private", "No secrets in Git: .env in .gitignore", "Profile README + pins"],
+        noSearch: true,
+        resources: [
+          R("docs", "Archiving a repository", "https://docs.github.com/en/repositories/archiving-a-github-repository/archiving-repositories"),
+          R("docs", "Changing a repository's visibility", "https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/managing-repository-settings/setting-repository-visibility"),
+          R("docs", "Removing sensitive data from a repository", "https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository"),
+          R("docs", "Pinning items to your profile", "https://docs.github.com/en/account-and-profile/setting-up-and-managing-your-github-profile/customizing-your-profile/pinning-items-to-your-profile"),
+          R("docs", "Managing your profile README", "https://docs.github.com/en/account-and-profile/setting-up-and-managing-your-github-profile/customizing-your-profile/managing-your-profile-readme"),
+        ],
+      },
+      {
+        id: "rules", title: "The understanding rules", when: "Every project, every day",
+        desc: "This is what makes these projects yours. Write the design before the code. AI is your tutor: it explains, reviews and writes boilerplate after you've written the first one by hand. Commit small and every day. A milestone counts as done only after you pass its defence check.",
+        topics: ["Design doc before code", "You type the core, AI explains", "Small daily commits, your own messages", "Tests for every core function", "Rebuild a module from memory (45 min)", "5-minute walkthrough recording", "Decision log: why X over Y"],
+        ask: [
+          "Open any file: what does each function do, and why is it there?",
+          "Delete one module: can you rewrite it in 45 minutes without AI?",
+          "What did you try first that didn't work?",
+        ],
+        resources: [
+          R("yt", "Clone projects won't get you hired in 2025 — Harkirat Singh", "https://www.youtube.com/watch?v=pXJ2qoGU88g"),
+          R("yt", "E-commerce clone will not get you hired: real-world project ideas — Harkirat Singh", "https://www.youtube.com/watch?v=0BDt08x-De8"),
+          R("docs", "Harkirat's project ideas list (GitHub)", "https://github.com/hkirat/project-ideas"),
+          R("docs", "Architecture decision records: how and why", "https://adr.github.io/"),
+          R("practice", "Excalidraw for architecture diagrams", "https://excalidraw.com/"),
+        ],
+      },
+      {
+        id: "found", title: "Foundations sprint", when: "4–17 Jan",
+        desc: "A refresher, not a restart. You've used React and Node before; now learn them properly in TypeScript with Postgres, and learn to ship with Docker. Project 1 teaches the rest.",
+        topics: ["JavaScript → TypeScript", "Node + Express REST API", "SQL, Postgres and Prisma", "React + Next.js App Router", "Auth: sessions vs JWT", "Docker basics", "Deploy and environment variables"],
+        resources: [
+          R("course", "Full Stack Open — University of Helsinki (free)", "https://fullstackopen.com/en/", "React, Node, testing, TypeScript, CI/CD, containers"),
+          R("docs", "TypeScript handbook", "https://www.typescriptlang.org/docs/handbook/intro.html"),
+          R("course", "Next.js Learn (official course)", "https://nextjs.org/learn"),
+          R("docs", "Prisma docs", "https://www.prisma.io/docs"),
+          R("course", "PostgreSQL tutorial", "https://www.postgresqltutorial.com/"),
+          R("docs", "Docker: get started", "https://docs.docker.com/get-started/"),
+          R("coursera", "Developing Back-End Apps with Node.js and Express — IBM", "https://www.coursera.org/learn/developing-backend-apps-with-nodejs-and-express"),
+        ],
+      },
+      {
+        id: "p1", title: "Project 1 — Booking + payments for a local business", when: "18 Jan – 28 Feb", shared: "Freelance offer",
+        desc: "A gym, café, tiffin service or tuition centre takes bookings or orders online, customers pay by UPI, and the owner sees everything on a dashboard. Run it free for one real business and get a testimonial. This is the product you sell as a freelancer.",
+        topics: ["Find 1 real business for a free pilot", "Data model: users, slots, bookings, payments", "Auth + roles (owner, customer)", "No double booking: DB transaction", "Razorpay test mode + webhook", "Owner dashboard", "Email / WhatsApp confirmations", "Deploy + custom domain", "Tests, README, demo video"],
+        ask: [
+          "How do you stop two people booking the same slot at the same second?",
+          "The payment webhook arrives twice. What happens?",
+          "How would this serve 100 businesses from one deployment?",
+        ],
+        resources: [
+          R("docs", "Razorpay standard web checkout", "https://razorpay.com/docs/payments/payment-gateway/web-integration/standard/"),
+          R("docs", "Razorpay webhooks", "https://razorpay.com/docs/webhooks/"),
+          R("docs", "Prisma transactions", "https://www.prisma.io/docs/orm/prisma-client/queries/transactions"),
+          R("docs", "Postgres transaction isolation", "https://www.postgresql.org/docs/current/transaction-iso.html"),
+          R("docs", "Auth.js (authentication for Next.js)", "https://authjs.dev/"),
+        ],
+      },
+      {
+        id: "p2", title: "Project 2 — BaaZ v2: route risk + live group rides", when: "1 Mar – 20 Apr",
+        desc: "Your own idea, rebuilt from zero. Plan a ride, see which stretches are risky for your bike and your skill, and ride as a group with live positions on the map. Real users: your riding group.",
+        topics: ["Map + routing (MapLibre + OSRM)", "Elevation and gradient per segment", "Risk score you derive and unit-test", "Postgres + PostGIS for routes", "Live group ride over WebSockets", "Rooms, reconnects, last-known position", "PWA: install on your phone", "Load test with 200 fake riders", "Ride with your group, collect feedback"],
+        ask: [
+          "How does the socket server scale past one machine?",
+          "A rider loses network for 5 minutes. What does everyone else see?",
+          "Why PostGIS and not plain latitude/longitude columns?",
+        ],
+        resources: [
+          R("docs", "OSRM routing API", "https://project-osrm.org/docs/v5.24.0/api/"),
+          R("docs", "MapLibre GL JS", "https://maplibre.org/maplibre-gl-js/docs/"),
+          R("docs", "Open-Meteo elevation API (free)", "https://open-meteo.com/en/docs/elevation-api"),
+          R("course", "Introduction to PostGIS (workshop)", "https://postgis.net/workshops/postgis-intro/"),
+          R("docs", "Socket.IO docs", "https://socket.io/docs/v4/"),
+          R("docs", "Socket.IO Redis adapter (scaling)", "https://socket.io/docs/v4/redis-adapter/"),
+          R("course", "Learn PWA — web.dev", "https://web.dev/learn/pwa/"),
+          R("docs", "k6 load testing", "https://grafana.com/docs/k6/latest/"),
+        ],
+      },
+      {
+        id: "p3", title: "Project 3 — AI agent for business chat, with evals", when: "21 Apr – 15 Jun", shared: "Freelance offer",
+        desc: "A Telegram, then WhatsApp, assistant for Project 1's business. It answers from the business's FAQ, books and cancels through Project 1's API, and remembers customers. Then you prove it works with evals, traces and cost numbers. These are the parts Harkirat says interviewers for AI roles probe.",
+        topics: ["Agent loop you write yourself, no framework", "Tool calling: check slots, book, cancel", "RAG over the FAQ (pgvector)", "Memory per customer", "Telegram first, WhatsApp later", "Durable jobs: retries, resume after a crash", "Evals: 50-question test set + baseline", "Traces, cost per chat, failure log", "Guardrails + human handoff"],
+        ask: [
+          "The server crashes halfway through a booking. How does the task resume?",
+          "The conversation gets long. How do you manage the context?",
+          "A new model comes out. How do you know it's actually better for this bot?",
+          "What do you log so you can tell why the bot failed?",
+        ],
+        resources: [
+          R("yt", "How I interview AI engineers (and projects that would impress me) — Harkirat Singh", "https://www.youtube.com/watch?v=XRQ6YTdU0fU"),
+          R("yt", "Build this project to get hired in 2026 — Harkirat Singh", "https://www.youtube.com/watch?v=Ak_edo5Z9YM"),
+          R("docs", "Building effective agents — Anthropic", "https://www.anthropic.com/engineering/building-effective-agents"),
+          R("docs", "Tool use with Claude", "https://docs.claude.com/en/docs/agents-and-tools/tool-use/overview"),
+          R("docs", "Telegram Bot API", "https://core.telegram.org/bots/api"),
+          R("docs", "WhatsApp Cloud API", "https://developers.facebook.com/docs/whatsapp/cloud-api"),
+          R("docs", "pgvector", "https://github.com/pgvector/pgvector"),
+          R("docs", "BullMQ (queues, retries)", "https://docs.bullmq.io/"),
+          R("docs", "promptfoo (evals)", "https://www.promptfoo.dev/docs/intro/"),
+          R("docs", "Langfuse (traces, cost)", "https://langfuse.com/docs"),
+          R("course", "DeepLearning.AI short courses (free)", "https://www.deeplearning.ai/short-courses/"),
+        ],
+      },
+      {
+        id: "oss", title: "Project 4 — Open source", when: "Jan – Aug", shared: "GSoC track",
+        desc: "Work in someone else's codebase: reproduce an issue, write the failing test, fix it, and go through review. Count it as a project on your resume with links to the merged PRs.",
+        topics: ["1 primary org (from the GSoC track)", "Reproduce → failing test → fix", "5+ merged PRs by June", "Write up each PR in 5 lines"],
+        resources: [
+          R("yt", "Complete remote job primer + live open-source contribution — Harkirat Singh", "https://www.youtube.com/watch?v=ilQSmBpd6jQ"),
+          R("docs", "Contributor guide (GSoC mentors)", "https://google.github.io/gsocguides/student/"),
+        ],
+      },
+      {
+        id: "ship", title: "Ship & show each project", when: "End of every project",
+        desc: "A project nobody can see doesn't count. Each one gets a live link, a README a stranger understands in a minute, a demo video and two posts about what you learned.",
+        topics: ["README: problem, demo GIF, architecture, decisions, limits", "Live URL with demo data", "Resume line you can defend", "2 LinkedIn posts per project", "Case-study page", "Pin it on GitHub"],
+        resources: [
+          R("docs", "Resume guide — Tech Interview Handbook", "https://www.techinterviewhandbook.org/resume/"),
+          R("docs", "Make a README", "https://www.makeareadme.com/"),
+        ],
+      },
+      {
+        id: "sell", title: "Sell it: freelance + remote jobs", when: "1 Mar – 15 Jun", shared: "Placement track",
+        desc: "Turn the projects into money. Lead with one clear offer to local businesses, use fixed-price packages, and take an advance. In parallel, apply to funded startups for remote roles. Where a startup sets a take-home assignment, point to your merged open-source PRs as well.",
+        topics: ["One-line offer: booking + payments + chat bot", "40 outreach messages a month", "Fixed-price packages", "Written scope + 50% advance", "Remote roles: Wellfound, YC Work at a Startup", "Referrals + cold emails to funded startups"],
+        resources: [
+          R("yt", "The only freelancing video you need — Harkirat Singh", "https://www.youtube.com/watch?v=BYOUNRy_ukw"),
+          R("yt", "Step-by-step roadmap to a remote developer job — Harkirat Singh", "https://www.youtube.com/watch?v=Zs5xzQvmgl8"),
+          R("practice", "Wellfound (startup jobs)", "https://wellfound.com/"),
+          R("practice", "Work at a Startup (YC)", "https://www.workatastartup.com/"),
+        ],
+      },
+    ],
+  },
   // ───────────────────────────── GSoC ─────────────────────────────
   {
     id: "gsoc",
@@ -375,8 +538,8 @@ window.TRACKS = [
         ],
       },
       {
-        id: "projects", title: "Projects you can defend", when: "Jan",
-        desc: "VIDHAAN and CareerNest: explain the architecture and any file line by line, live, under cross-questioning.",
+        id: "projects", title: "Projects you can defend", when: "From Feb", shared: "Projects track",
+        desc: "Put only rebuilt projects on the resume: Project 1 from March, BaaZ v2 from late April. Explain the architecture and any file line by line, live, under cross-questioning.",
         topics: ["Architecture in 2 minutes", "Why each tech choice", "What breaks at scale", "Which part AI wrote, and what you understand of it"],
         resources: [
           R("yt", "How to explain your project in an interview", yt("how to explain your project in a technical interview")),
