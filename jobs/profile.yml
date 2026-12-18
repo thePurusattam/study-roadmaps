@@ -40,6 +40,8 @@ gov_exclude:
   - 'interview schedule'
   - 'career progression'
   - 'corrigendum'
+  - 'list of (candidates|selected)|provisional|postponed|application status|representation|question paper|final list|waiting list|selected candidates|document verification'
+  - 'yojana|scheme|scholarship|admission'
   - 'TET\b|eligibility test'
   - 'D\.?El\.?Ed'
   - 'nurs'
@@ -55,6 +57,11 @@ gov_exclude:
   - 'stenographer'
   - 'group d\b'
   - 'MTS\b|multi.?tasking'
+
+# Senior posts dropped from Government (not Teaching):
+gov_senior: 'director|\bdean\b|vice president|\bchief\b|centre head|senior manager|general manager|\bDGM\b|\bAGM\b|deputy manager|registrar|controller|\bCEO\b|\bCFO\b|senior research fellow|post.?doc|\bNPDF\b|consultant'
+# Posts close to your field get a "Computer / IT" tag and rank higher:
+gov_it: 'computer|\bIT\b|information technology|programmer|software|data|\bAI\b|artificial|cyber|technical assistant|scientist|engineer|\bNIC\b|NIELIT|C-?DAC|\bSO\b|specialist officer|\bMCA\b|\bBCA\b|application support'
 
 # ── Teaching ── (government or private) a job is "teaching" when its title matches:
 teaching: 'professor|lecturer|faculty|teacher|\bPGT\b|\bTGT\b|tutor|instructor|trainer|teaching|academic|educator|mentor'
@@ -79,12 +86,13 @@ roles:                         # title must match one (role fit)
   - graduate engineer trainee|\bGET\b|trainee
 fresher_signals: 'junior|\bjr\.?\b|intern|trainee|graduate|entry.?level|associate|fresher|new grad|early career|campus|\b0\s*[-–to]+\s*[12]\s*(yrs|years)|\bI\b$|\b1\b$'
 skills: [python, fastapi, django, flask, react, javascript, typescript, node, express, mongodb, sql, postgres, machine learning, deep learning, pytorch, tensorflow, llm, rag, langchain, pandas, numpy, docker, git, rest api, html, css, java, c\+\+]
-private_exclude: '\bsenior\b|\bsr\.?\b|\blead\b|manager|principal|\bstaff\b|architect|director|head of|\bvp\b|\bIII\b|\bIV\b'
-too_much_experience: '\b([3-9]|1[0-9])\s*\+?\s*(?:-\s*\d+\s*)?(yrs|years)'
+private_exclude: 'sales|recruit|talent|\bHR\b|human resource|marketing|finance|accountant|account (manager|executive)|legal|product manag|\bAM\b|AM/M|compliance|operations|customer success|\bsenior\b|\bsr\.?\b|\blead\b|manager|principal|\bstaff\b|architect|director|head of|\bvp\b|\bIII\b|\bIV\b'
+too_much_experience: '(?<![-–\d])(?<!- )(?<!to )\b([2-9]|1[0-9])\s*\+?\s*(?:(?:-|–|to)\s*\d+\s*)?(yrs|years)|(minimum|at least|min\.?)\s*(of\s*)?([2-9])\s*(yrs|years)'
+level_too_high: '(engineer|developer|\bSDE\b|scientist|analyst)[\s,_-]*(2|3|4|II|III|IV)\b|level[\s_-]*[3-9]|\bL[3-9]\b'
 india_ok: 'india|kolkata|west bengal|chandigarh|mohali|panchkula|bengaluru|bangalore|hyderabad|pune|noida|gurugram|gurgaon|delhi|mumbai|chennai|ahmedabad|jaipur|indore|kochi|bhubaneswar|remote.?india'
 remote_ok: 'worldwide|anywhere|global|asia|apac|\bIST\b|india|no restriction'
 remote_blocked: '\b(US|USA|U\.S\.|United States|Canada|UK|United Kingdom|Europe|EU|EMEA|Germany|Americas|LATAM|Brazil|Australia)\b'
-min_score: 45                  # 0–100; lower shows more private jobs
+min_score: 55                  # 0–100; lower shows more private jobs
 
 # Search words for Adzuna / Jooble (need free keys).
 private_queries:

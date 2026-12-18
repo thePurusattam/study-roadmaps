@@ -9,6 +9,7 @@ Runs on GitHub Actions (free); no Claude involved. Secrets it uses when present:
 """
 import datetime as dt
 import hashlib
+import html
 import json
 import os
 import re
@@ -43,6 +44,7 @@ def rx(x):
 
 GOV_Q, GOV_X = rx(P["gov_qualifies"]), rx(P["gov_exclude"])
 TEACH, TEACH_SUBJ = rx(P["teaching"]), rx(P["teaching_subject"])
+GOV_SENIOR, GOV_IT, LEVEL_HIGH = rx(P["gov_senior"]), rx(P["gov_it"]), rx(P["level_too_high"])
 NEEDS_NET, NEEDS_BED = rx(P["needs_net"]), rx(P["needs_bed"])
 ROLES = [rx(r) for r in P["roles"]]
 FRESH, PRV_X, TOO_EXP = rx(P["fresher_signals"]), rx(P["private_exclude"]), rx(P["too_much_experience"])
@@ -105,8 +107,15 @@ DATE_RX = re.compile(r"(?:last date|closing date|apply (?:by|till|before|until)|
                      r"[^0-9a-z]{0,25}(?:[a-z ]{0,12}?)(\d{1,2})(?:st|nd|rd|th)?[\s./-]+([a-z]{3,9}|\d{1,2})\b[\s.,/-]*(\d{4}|\d{2}(?!\d))?", I)
 
 
+RANGE_RX = re.compile(r"\d{1,2}[./-]\d{1,2}[./-]\d{2,4}\s*(?:to|-|–|till)\s*(\d{1,2})[./-](\d{1,2})[./-](\d{2,4})", I)
+
+
 def find_last_date(text):
     best = None
+    for m in RANGE_RX.finditer(text or ""):
+        d = mkdate(*m.groups())
+        if d and dt.date(2025, 1, 1) <= d <= today + dt.timedelta(days=400):
+            best = max(best, d) if best else d
     for m in DATE_RX.finditer(text or ""):
         d = mkdate(*m.groups())
         if d and dt.date(2025, 1, 1) <= d <= today + dt.timedelta(days=400):
@@ -139,14 +148,14 @@ def age_check(text):
     return True, f"age {age} ≤ {hi}{f'+{relax}' if relax else ''}"
 
 
-def judge_public(title, text, teaching):
+def judge_public(title, text, teaching, subject_known=False):
     """verdict: eligible | check | later | no, reasons, flags"""
     reasons, flags = [], []
     a_ok, a_note = age_check(text)
     if a_ok is False:
         return "no", [a_note], flags
     if teaching:
-        if not TEACH_SUBJ.search(title + " " + text[:5000]):
+        if not subject_known and not TEACH_SUBJ.search(title + " " + text[:5000]):
             return "no", ["not a computer subject"], flags
         if NEEDS_NET.search(text) and not P.get("has_net"):
             flags.append("Needs UGC-NET")
@@ -222,6 +231,13 @@ def from_pages():
                 box = a.find_parent(["tr", "li"]) or a.find_parent(["p", "td"])
                 ctx = re.sub(r"\s+", " ", box.get_text(" ")).strip() if box else own
                 title = ctx if 15 <= len(ctx) <= 320 and len(ctx) > len(own) else own
+                core = re.sub(r"apply online|download|advertisement|english|hindi|notification|\(?new\)?|\d+\s*kb|[\d./()-]|to\b|\s", "", title, flags=I)
+                if len(core) < 12:
+                    head = a.find_previous(["h1", "h2", "h3", "h4", "h5", "strong", "b", "th"])
+                    htxt = re.sub(r"\s+", " ", head.get_text(" ")).strip() if head else ""
+                    if not (8 <= len(htxt) <= 200):
+                        continue
+                    title = f"{htxt} — {title}"
                 if len(title) < 15 or GENERIC.match(title) or not NOTICE.search(title):
                     continue
                 seen_urls.add(url)
@@ -300,9 +316,9 @@ def wwr():
 
 def board(kind, slug):
     if kind == "greenhouse":
-        d = get(f"https://boards-api.greenhouse.io/v1/boards/{slug}/jobs").json()
+        d = get(f"https://boards-api.greenhouse.io/v1/boards/{slug}/jobs?content=true").json()
         return [{"title": j["title"], "url": j["absolute_url"], "org": slug.title(), "location": (j.get("location") or {}).get("name", ""),
-                 "summary": "", "posted": j.get("updated_at", "")} for j in d.get("jobs", [])]
+                 "summary": clean(html.unescape(j.get("content") or ""), 3000), "posted": j.get("updated_at", "")} for j in d.get("jobs", [])]
     if kind == "lever":
         d = get(f"https://api.lever.co/v0/postings/{slug}?mode=json").json()
         return [{"title": j["text"], "url": j["hostedUrl"], "org": slug.title(), "location": (j.get("categories") or {}).get("location", "") or "",
@@ -379,7 +395,7 @@ def score_private(j):
     """(score 0–100, reasons, teaching) or None when it's not for him."""
     title, text = j["title"], j["title"] + " " + j.get("summary", "")
     teaching = bool(TEACH.search(title))
-    if PRV_X.search(title) or TOO_EXP.search(text[:3000]):
+    if PRV_X.search(title) or LEVEL_HIGH.search(title) or TOO_EXP.search(text[:4000]):
         return None
     role = any(r.search(title) for r in ROLES)
     if teaching and not TEACH_SUBJ.search(text):
@@ -428,7 +444,7 @@ def dup_of(t, pool):
         return None
     for j in pool:
         b = j["_t"]
-        if b and len(a & b) / len(a | b) >= 0.6:
+        if b and len(a & b) >= 3 and len(a & b) / min(len(a), len(b)) >= 0.6:
             return j
     return None
 
@@ -455,7 +471,7 @@ def main():
         if i in seen:
             continue
         seen.add(i)
-        if GOV_X.search(j["title"]) or (j.get("news") and not NOTICE.search(j["title"])):
+        if GOV_X.search(j["title"]) or (not j.get("official") and not NOTICE.search(j["title"])):
             continue
         j["id"] = i
         cands.append(j)
@@ -469,7 +485,9 @@ def main():
         last = find_last_date(j["title"] + " " + j.get("summary", "")) or find_last_date(j.get("page", ""))
         if last and last < today.isoformat():
             continue
-        verdict, why, flags = judge_public(j["title"], text, teaching)
+        if not teaching and GOV_SENIOR.search(j["title"]):
+            continue
+        verdict, why, flags = judge_public(j["title"], text, teaching, bool(j.get("teaching")))
         if verdict == "no":
             continue
         d = dup_of(j["title"], [x for x in pool if x["sector"] == "Government"])
@@ -484,7 +502,8 @@ def main():
             continue
         item = {"id": j["id"], "kind": "teaching" if teaching else "govt", "sector": "Government", "title": j["title"], "org": j["org"],
                 "source": j["source"], "url": j["url"], "official": bool(j.get("official")), "verdict": verdict, "why": why, "flags": flags,
-                "last_date": last, "posted": j.get("posted", ""), "first_seen": today.isoformat(), "_t": toks(j["title"])}
+                "last_date": last, "posted": j.get("posted", ""), "first_seen": today.isoformat(), "_t": toks(j["title"]),
+                "it": bool(GOV_IT.search(j["title"]))}
         new.append(item)
         pool.append(item)
 

@@ -33,6 +33,6 @@ gov_pages:
 # Add a company by its board name: greenhouse → boards.greenhouse.io/<name>, lever → jobs.lever.co/<name>,
 # ashby → jobs.ashbyhq.com/<name>.
 boards:
-  greenhouse: [postman, hackerrank, browserstack, druva, innovaccer, gojek, groww, cohesity, rubrik, mongodb, databricks, gitlab, cloudflare, elastic, intercom]
-  lever: [paytm, cred, meesho, zeta, upgrad, dream11, rapido, leadsquared, razorpay, whatfix, highradius, sharechat, swiggy]
-  ashby: [sarvam, atlan, zepto, plum, deel]
+  greenhouse: [hackerrank, druva, groww, rubrik, mongodb, databricks, gitlab, cloudflare, elastic, intercom]
+  lever: [paytm, cred, meesho, zeta]
+  ashby: [sarvam, atlan, deel]
