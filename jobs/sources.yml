@@ -20,13 +20,12 @@ teach_news:
   - '(WBCSC OR WBSSC OR "college service commission") recruitment when:14d'
   - '"computer teacher" OR "computer instructor" recruitment apply when:14d'
 
+# (SBI and RBI block bots; the news searches cover them.)
 # Official pages: each new recruitment link is picked up with the text around it.
 gov_pages:
   - { name: UPSC, url: "https://upsc.gov.in/recruitment/recruitment-advertisement" }
   - { name: ISRO, url: "https://www.isro.gov.in/Careers.html" }
   - { name: C-DAC, url: "https://www.cdac.in/index.aspx?id=current_jobs" }
-  - { name: RBI, url: "https://www.rbi.org.in/Scripts/Vacancies.aspx" }
-  - { name: SBI, url: "https://sbi.co.in/web/careers/current-openings" }
   - { name: NIELIT, url: "https://www.nielit.gov.in/content/recruitment" }
 
 # Company career boards (public APIs). India locations only; ranked like other private jobs.

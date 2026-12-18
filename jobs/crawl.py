@@ -44,6 +44,7 @@ def rx(x):
 
 GOV_Q, GOV_X = rx(P["gov_qualifies"]), rx(P["gov_exclude"])
 TEACH, TEACH_SUBJ = rx(P["teaching"]), rx(P["teaching_subject"])
+TEACH_OTHER, TEACH_SENIOR, NET_TITLE = rx(P["teaching_other"]), rx(P["teaching_senior"]), rx(P["needs_net_title"])
 GOV_SENIOR, GOV_IT, LEVEL_HIGH = rx(P["gov_senior"]), rx(P["gov_it"]), rx(P["level_too_high"])
 NEEDS_NET, NEEDS_BED = rx(P["needs_net"]), rx(P["needs_bed"])
 ROLES = [rx(r) for r in P["roles"]]
@@ -155,9 +156,13 @@ def judge_public(title, text, teaching, subject_known=False):
     if a_ok is False:
         return "no", [a_note], flags
     if teaching:
+        if TEACH_OTHER.search(title) and not TEACH_SUBJ.search(title):
+            return "no", ["another subject"], flags
+        if TEACH_SENIOR.search(title):
+            return "no", ["needs PhD and experience"], flags
         if not subject_known and not TEACH_SUBJ.search(title + " " + text[:5000]):
             return "no", ["not a computer subject"], flags
-        if NEEDS_NET.search(text) and not P.get("has_net"):
+        if (NEEDS_NET.search(text) or NET_TITLE.search(title)) and not P.get("has_net"):
             flags.append("Needs UGC-NET")
         if NEEDS_BED.search(text) and not P.get("has_bed"):
             flags.append("Needs B.Ed")
@@ -442,8 +447,12 @@ def dup_of(t, pool):
     a = toks(t)
     if len(a) < 2:
         return None
+    first = (re.findall(r"[a-z0-9]+", t.lower()) or [""])[0]
+    nums = {w for w in a if w.isdigit() and len(w) >= 2}
     for j in pool:
         b = j["_t"]
+        if nums & b and first in b and first not in STOP:
+            return j
         if b and len(a & b) >= 3 and len(a & b) / min(len(a), len(b)) >= 0.6:
             return j
     return None

@@ -472,6 +472,9 @@
     return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent("Last date: " + j.title.slice(0, 80))}&dates=${d}/${e2}&details=${encodeURIComponent(j.url)}`;
   };
 
+  // For you: private jobs that fit well, notices you qualify for, and computer / IT notices worth a check
+  const forYou = j => j.sector === "Private" ? (j.score || 0) >= 65 : j.verdict === "eligible" || (j.verdict === "check" && (j.it || j.kind === "teaching"));
+
   function jobPool() {
     const live = jobsData ? jobsData.jobs || [] : [];
     const ids = new Set(live.map(j => j.id));
@@ -483,7 +486,7 @@
   function jobFilter(all) {
     const v = jstate.view, q = v.q.trim().toLowerCase();
     let list = all.filter(j => !j.expired);
-    if (v.tab === "foryou") list = list.filter(j => !jstatus(j.id) && (j.sector === "Private" ? (j.score || 0) >= 65 : j.verdict === "eligible"));
+    if (v.tab === "foryou") list = list.filter(j => !jstatus(j.id) && forYou(j));
     else if (v.tab !== "apps") list = list.filter(j => j.kind === v.tab && jstatus(j.id) !== "hidden" && !["applied", "interview", "offer", "rejected"].includes(jstatus(j.id)));
     if (v.tab === "apps") list = all.filter(j => jstatus(j.id) && (v.chip === "all" ? jstatus(j.id) !== "hidden" : jstatus(j.id) === v.chip));
     else if (v.chip !== "all") {
@@ -549,7 +552,7 @@
     const all = jobPool(), live = all.filter(j => !j.expired);
     const open = live.filter(j => !jstatus(j.id));
     const counts = {
-      foryou: open.filter(j => j.sector === "Private" ? (j.score || 0) >= 65 : j.verdict === "eligible").length,
+      foryou: open.filter(forYou).length,
       govt: open.filter(j => j.kind === "govt").length, teaching: open.filter(j => j.kind === "teaching").length, private: open.filter(j => j.kind === "private").length,
       apps: Object.values(jstate.apps).filter(a => a.status && a.status !== "hidden").length,
     };

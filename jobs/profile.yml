@@ -42,6 +42,7 @@ gov_exclude:
   - 'corrigendum'
   - 'list of (candidates|selected)|provisional|postponed|application status|representation|question paper|final list|waiting list|selected candidates|document verification'
   - 'yojana|scheme|scholarship|admission'
+  - 'closed|postpone|pstpone|counselling|\bbills?\b|final panel|minister|edu min|transfer|dispute|\bpause|on hold|litigation|schedule for|select list|^union public service commission'
   - 'TET\b|eligibility test'
   - 'D\.?El\.?Ed'
   - 'nurs'
@@ -67,6 +68,11 @@ gov_it: 'computer|\bIT\b|information technology|programmer|software|data|\bAI\b|
 teaching: 'professor|lecturer|faculty|teacher|\bPGT\b|\bTGT\b|tutor|instructor|trainer|teaching|academic|educator|mentor'
 # and it's about your subject when its text matches:
 teaching_subject: 'computer|\bMCA\b|\bBCA\b|\bIT\b|information technology|python|data science|programming|artificial intelligence|\bAI\b|machine learning|coding|software'
+# Teaching titles about another subject are dropped:
+teaching_other: 'chinese|english|hindi|sanskrit|urdu|bengali|french|german|physics|chemistry|biology|zoology|botany|math|commerce|economics|history|geography|political|sociology|psychology|education\b|music|\bart\b|yoga|physical education|agricultur|\blaw\b|nursing|medical|pharma|ayurved|library|librarian|ECCE|pre-?primary|primary teacher'
+# Professor posts that need a PhD + years of teaching are dropped:
+teaching_senior: '(?<!assistant )(?<!assistant\s)\bprofessor\b(?!.*assistant)|associate professor|\bprincipal\b|\bHOD\b'
+needs_net_title: 'assistant professor'
 needs_net: 'UGC.?NET|\bNET\b|\bSET\b|\bSLET\b|Ph\.?\s?D'
 needs_bed: 'B\.?\s?Ed\b'
 
@@ -86,7 +92,7 @@ roles:                         # title must match one (role fit)
   - graduate engineer trainee|\bGET\b|trainee
 fresher_signals: 'junior|\bjr\.?\b|intern|trainee|graduate|entry.?level|associate|fresher|new grad|early career|campus|\b0\s*[-–to]+\s*[12]\s*(yrs|years)|\bI\b$|\b1\b$'
 skills: [python, fastapi, django, flask, react, javascript, typescript, node, express, mongodb, sql, postgres, machine learning, deep learning, pytorch, tensorflow, llm, rag, langchain, pandas, numpy, docker, git, rest api, html, css, java, c\+\+]
-private_exclude: 'sales|recruit|talent|\bHR\b|human resource|marketing|finance|accountant|account (manager|executive)|legal|product manag|\bAM\b|AM/M|compliance|operations|customer success|\bsenior\b|\bsr\.?\b|\blead\b|manager|principal|\bstaff\b|architect|director|head of|\bvp\b|\bIII\b|\bIV\b'
+private_exclude: 'sales|recruit|talent|\bHR\b|human resource|marketing|finance|accountant|account (manager|executive)|legal|product manag|\bAM\b|AM/M|compliance|operations|\bmanagement\b|growth|customer success|\bsenior\b|\bsr\.?\b|\blead\b|manager|principal|\bstaff\b|architect|director|head of|\bvp\b|\bIII\b|\bIV\b'
 too_much_experience: '(?<![-–\d])(?<!- )(?<!to )\b([2-9]|1[0-9])\s*\+?\s*(?:(?:-|–|to)\s*\d+\s*)?(yrs|years)|(minimum|at least|min\.?)\s*(of\s*)?([2-9])\s*(yrs|years)'
 level_too_high: '(engineer|developer|\bSDE\b|scientist|analyst)[\s,_-]*(2|3|4|II|III|IV)\b|level[\s_-]*[3-9]|\bL[3-9]\b'
 india_ok: 'india|kolkata|west bengal|chandigarh|mohali|panchkula|bengaluru|bangalore|hyderabad|pune|noida|gurugram|gurgaon|delhi|mumbai|chennai|ahmedabad|jaipur|indore|kochi|bhubaneswar|remote.?india'
