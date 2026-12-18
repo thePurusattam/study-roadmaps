@@ -10,50 +10,50 @@ window.TRACKS = [
   {
     id: "projects",
     title: "Projects 2027",
-    subtitle: "3 big builds + open source, understood line by line",
+    subtitle: "Polish what you have into projects you can defend",
     color: "#0f766e",
-    goal: "By 15 Jun 2027: 3 live projects you can explain line by line, plus merged open-source PRs. This is the portfolio for freelance clients and remote jobs.",
+    goal: "By 15 Jun 2027: CU Assistant, BaaZ, STWebsite and Vidhaan polished, live and explainable line by line, plus merged open-source PRs.",
     facts: [
-      "One lane: TypeScript full stack (Next.js, Node, Postgres, Docker) with an AI layer. Python stays for GSoC and coursework.",
-      "Clones of famous apps don't get you hired. Real users, real-time features and AI systems you can measure do.",
-      "Working on someone else's codebase counts for more than another project of your own, so open source is project 4.",
-      "Rule: AI explains, you type the core. No line ships that you can't explain.",
+      "Nothing gets deleted. Each repo keeps its stack and its history; you add understanding, tests, docs and a live demo.",
+      "Tutorial apps and clones don't get you hired. Real users, real-time features and AI you can measure do, and BaaZ and CU Assistant already point that way.",
+      "Working in someone else's codebase counts for more than another project of your own, so open source runs alongside.",
+      "Rule: AI explains, you type the fixes. No line stays that you can't explain.",
     ],
     channels: ["Harkirat Singh", "Piyush Garg", "Hitesh Choudhary"],
     timeline: [
-      { from: "2026-12-21", to: "2026-12-31", title: "GitHub clean-up: archive, make private, delete empty", kind: "study" },
-      { from: "2027-01-04", to: "2027-01-17", title: "Foundations sprint: TypeScript, Node, Postgres, Next.js, Docker", kind: "study" },
-      { from: "2027-01-18", to: "2027-02-28", title: "Project 1: booking + payments for a local business", kind: "study" },
-      { from: "2027-02-28", title: "Project 1 live with a real business", kind: "deadline" },
-      { from: "2027-03-01", to: "2027-04-20", title: "Project 2: BaaZ v2, route risk + live group rides", kind: "study" },
-      { from: "2027-04-20", title: "Project 2 live, tested on a group ride", kind: "deadline" },
-      { from: "2027-04-21", to: "2027-06-15", title: "Project 3: AI agent for business chat, with evals", kind: "study" },
-      { from: "2027-06-15", title: "Project 3 live with eval results. Freeze for NET", kind: "deadline" },
+      { from: "2026-12-21", to: "2026-12-31", title: "Repo hygiene: secrets out of Git, READMEs that match the code", kind: "study" },
+      { from: "2027-01-04", to: "2027-01-31", title: "CU Assistant: understand, test, evals, deploy", kind: "study" },
+      { from: "2027-01-31", title: "CU Assistant live with eval numbers", kind: "deadline" },
+      { from: "2027-02-01", to: "2027-03-31", title: "BaaZ: one clear architecture, tests, live group rides", kind: "study" },
+      { from: "2027-03-31", title: "BaaZ live, tested on a group ride", kind: "deadline" },
+      { from: "2027-04-01", to: "2027-04-30", title: "STWebsite: automated tests, CI, bug reports", kind: "study" },
+      { from: "2027-04-30", title: "STWebsite test report published", kind: "deadline" },
+      { from: "2027-05-01", to: "2027-06-15", title: "Vidhaan: understand, credit, add your own feature", kind: "study" },
+      { from: "2027-06-15", title: "All four pinned. Freeze for NET", kind: "deadline" },
       { from: "2027-03-01", to: "2027-06-15", title: "Sell: freelance outreach + remote applications", kind: "study" },
-      { from: "2027-06-30", title: "Portfolio done: 3 pinned projects + PRs", kind: "event" },
     ],
     sections: [
       {
-        id: "cleanup", title: "Clean up your GitHub", when: "21–31 Dec 2026",
-        desc: "Start from an honest profile. Keep only what you will rebuild or can explain. Old repos get archived or made private, empty ones go, and pins wait for the rebuilt projects.",
-        topics: ["Archive BaaZ v1 (rebuilt as Project 2)", "Make both CU Assistant repos private", "Vidhaan: credit the author or unpin", "Delete the empty D.R.O.N.A repo", "Keep STWebsite private", "No secrets in Git: .env in .gitignore", "Profile README + pins"],
+        id: "hygiene", title: "Get the repos ready (nothing deleted)", when: "21–31 Dec 2026",
+        desc: "Keep every repo. Before polishing, make each one safe and honest: secrets and build files out of Git (your local copies stay), a README that matches the code, credit where it's due, and pins only once a project is polished.",
+        topics: ["Secrets out of Git (.env in .gitignore)", "Build files out of Git (__pycache__, indexes)", "README matches the code", "Vidhaan: keep the author's credit", "STWebsite: decide public or private", "D.R.O.N.A: write down what it's for", "Profile README + pins"],
         noSearch: true,
         resources: [
-          R("docs", "Archiving a repository", "https://docs.github.com/en/repositories/archiving-a-github-repository/archiving-repositories"),
-          R("docs", "Changing a repository's visibility", "https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/managing-repository-settings/setting-repository-visibility"),
           R("docs", "Removing sensitive data from a repository", "https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository"),
+          R("docs", "Ignoring files (.gitignore)", "https://docs.github.com/en/get-started/git-basics/ignoring-files"),
+          R("docs", "Changing a repository's visibility", "https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/managing-repository-settings/setting-repository-visibility"),
           R("docs", "Pinning items to your profile", "https://docs.github.com/en/account-and-profile/setting-up-and-managing-your-github-profile/customizing-your-profile/pinning-items-to-your-profile"),
           R("docs", "Managing your profile README", "https://docs.github.com/en/account-and-profile/setting-up-and-managing-your-github-profile/customizing-your-profile/managing-your-profile-readme"),
         ],
       },
       {
         id: "rules", title: "The understanding rules", when: "Every project, every day",
-        desc: "This is what makes these projects yours. Write the design before the code. AI is your tutor: it explains, reviews and writes boilerplate after you've written the first one by hand. Commit small and every day. A milestone counts as done only after you pass its defence check.",
-        topics: ["Design doc before code", "You type the core, AI explains", "Small daily commits, your own messages", "Tests for every core function", "Rebuild a module from memory (45 min)", "5-minute walkthrough recording", "Decision log: why X over Y"],
+        desc: "This is what makes the projects yours. Map the code before changing it, draw the architecture yourself, write tests before refactoring, and commit small every day in your own words. AI is your tutor: it explains and reviews, and you type the fixes. A project counts as done only after you pass its defence questions.",
+        topics: ["Map every file before changing anything", "Draw the architecture yourself", "AI explains, you type the fixes", "Small daily commits, your own messages", "Tests before refactors", "Rebuild one module from memory (45 min)", "5-minute walkthrough recording", "Decision log: why X over Y"],
         ask: [
           "Open any file: what does each function do, and why is it there?",
-          "Delete one module: can you rewrite it in 45 minutes without AI?",
-          "What did you try first that didn't work?",
+          "Delete one module locally: can you rewrite it in 45 minutes without AI?",
+          "Which parts did AI write, and how did you check them?",
         ],
         resources: [
           R("yt", "Clone projects won't get you hired in 2025 — Harkirat Singh", "https://www.youtube.com/watch?v=pXJ2qoGU88g"),
@@ -64,83 +64,84 @@ window.TRACKS = [
         ],
       },
       {
-        id: "found", title: "Foundations sprint", when: "4–17 Jan",
-        desc: "A refresher, not a restart. You've used React and Node before; now learn them properly in TypeScript with Postgres, and learn to ship with Docker. Project 1 teaches the rest.",
-        topics: ["JavaScript → TypeScript", "Node + Express REST API", "SQL, Postgres and Prisma", "React + Next.js App Router", "Auth: sessions vs JWT", "Docker basics", "Deploy and environment variables"],
-        resources: [
-          R("course", "Full Stack Open — University of Helsinki (free)", "https://fullstackopen.com/en/", "React, Node, testing, TypeScript, CI/CD, containers"),
-          R("docs", "TypeScript handbook", "https://www.typescriptlang.org/docs/handbook/intro.html"),
-          R("course", "Next.js Learn (official course)", "https://nextjs.org/learn"),
-          R("docs", "Prisma docs", "https://www.prisma.io/docs"),
-          R("course", "PostgreSQL tutorial", "https://www.postgresqltutorial.com/"),
-          R("docs", "Docker: get started", "https://docs.docker.com/get-started/"),
-          R("coursera", "Developing Back-End Apps with Node.js and Express — IBM", "https://www.coursera.org/learn/developing-backend-apps-with-nodejs-and-express"),
-        ],
-      },
-      {
-        id: "p1", title: "Project 1 — Booking + payments for a local business", when: "18 Jan – 28 Feb", shared: "Freelance offer",
-        desc: "A gym, café, tiffin service or tuition centre takes bookings or orders online, customers pay by UPI, and the owner sees everything on a dashboard. Run it free for one real business and get a testimonial. This is the product you sell as a freelancer.",
-        topics: ["Find 1 real business for a free pilot", "Data model: users, slots, bookings, payments", "Auth + roles (owner, customer)", "No double booking: DB transaction", "Razorpay test mode + webhook", "Owner dashboard", "Email / WhatsApp confirmations", "Deploy + custom domain", "Tests, README, demo video"],
+        id: "cu", title: "Project 1 — CU Assistant: RAG you can measure", when: "4–31 Jan", shared: "Your freelance offer",
+        desc: "Your chatbot over course PDFs. Make CU_Assistant2 the main version (v1 stays as it is), learn every module, then prove the answers are good with an eval set and put it online behind a small API. It doubles as a freelance offer: an assistant that answers from a client's own documents.",
+        topics: ["Map the pipeline: load → chunk → embed → retrieve → rerank → answer", "Chunking and embeddings, on paper", "FAISS index: what it stores", "Reranker: why it helps", "pytest for every module", "Eval set: 40 questions + expected pages", "Retrieval metrics: Recall@5, MRR", "Answers cite their source page", "FastAPI endpoint + simple web UI", "Docker + deploy with sample documents"],
         ask: [
-          "How do you stop two people booking the same slot at the same second?",
-          "The payment webhook arrives twice. What happens?",
-          "How would this serve 100 businesses from one deployment?",
-        ],
-        resources: [
-          R("docs", "Razorpay standard web checkout", "https://razorpay.com/docs/payments/payment-gateway/web-integration/standard/"),
-          R("docs", "Razorpay webhooks", "https://razorpay.com/docs/webhooks/"),
-          R("docs", "Prisma transactions", "https://www.prisma.io/docs/orm/prisma-client/queries/transactions"),
-          R("docs", "Postgres transaction isolation", "https://www.postgresql.org/docs/current/transaction-iso.html"),
-          R("docs", "Auth.js (authentication for Next.js)", "https://authjs.dev/"),
-        ],
-      },
-      {
-        id: "p2", title: "Project 2 — BaaZ v2: route risk + live group rides", when: "1 Mar – 20 Apr",
-        desc: "Your own idea, rebuilt from zero. Plan a ride, see which stretches are risky for your bike and your skill, and ride as a group with live positions on the map. Real users: your riding group.",
-        topics: ["Map + routing (MapLibre + OSRM)", "Elevation and gradient per segment", "Risk score you derive and unit-test", "Postgres + PostGIS for routes", "Live group ride over WebSockets", "Rooms, reconnects, last-known position", "PWA: install on your phone", "Load test with 200 fake riders", "Ride with your group, collect feedback"],
-        ask: [
-          "How does the socket server scale past one machine?",
-          "A rider loses network for 5 minutes. What does everyone else see?",
-          "Why PostGIS and not plain latitude/longitude columns?",
-        ],
-        resources: [
-          R("docs", "OSRM routing API", "https://project-osrm.org/docs/v5.24.0/api/"),
-          R("docs", "MapLibre GL JS", "https://maplibre.org/maplibre-gl-js/docs/"),
-          R("docs", "Open-Meteo elevation API (free)", "https://open-meteo.com/en/docs/elevation-api"),
-          R("course", "Introduction to PostGIS (workshop)", "https://postgis.net/workshops/postgis-intro/"),
-          R("docs", "Socket.IO docs", "https://socket.io/docs/v4/"),
-          R("docs", "Socket.IO Redis adapter (scaling)", "https://socket.io/docs/v4/redis-adapter/"),
-          R("course", "Learn PWA — web.dev", "https://web.dev/learn/pwa/"),
-          R("docs", "k6 load testing", "https://grafana.com/docs/k6/latest/"),
-        ],
-      },
-      {
-        id: "p3", title: "Project 3 — AI agent for business chat, with evals", when: "21 Apr – 15 Jun", shared: "Freelance offer",
-        desc: "A Telegram, then WhatsApp, assistant for Project 1's business. It answers from the business's FAQ, books and cancels through Project 1's API, and remembers customers. Then you prove it works with evals, traces and cost numbers. These are the parts Harkirat says interviewers for AI roles probe.",
-        topics: ["Agent loop you write yourself, no framework", "Tool calling: check slots, book, cancel", "RAG over the FAQ (pgvector)", "Memory per customer", "Telegram first, WhatsApp later", "Durable jobs: retries, resume after a crash", "Evals: 50-question test set + baseline", "Traces, cost per chat, failure log", "Guardrails + human handoff"],
-        ask: [
-          "The server crashes halfway through a booking. How does the task resume?",
-          "The conversation gets long. How do you manage the context?",
-          "A new model comes out. How do you know it's actually better for this bot?",
-          "What do you log so you can tell why the bot failed?",
+          "Why this chunk size, and what happens if you double it?",
+          "How do you know a change made answers better, not worse?",
+          "A student asks something that isn't in the PDFs. What does the bot do?",
+          "Where does the API key live, and why not in the repo?",
         ],
         resources: [
           R("yt", "How I interview AI engineers (and projects that would impress me) — Harkirat Singh", "https://www.youtube.com/watch?v=XRQ6YTdU0fU"),
-          R("yt", "Build this project to get hired in 2026 — Harkirat Singh", "https://www.youtube.com/watch?v=Ak_edo5Z9YM"),
-          R("docs", "Building effective agents — Anthropic", "https://www.anthropic.com/engineering/building-effective-agents"),
-          R("docs", "Tool use with Claude", "https://docs.claude.com/en/docs/agents-and-tools/tool-use/overview"),
-          R("docs", "Telegram Bot API", "https://core.telegram.org/bots/api"),
-          R("docs", "WhatsApp Cloud API", "https://developers.facebook.com/docs/whatsapp/cloud-api"),
-          R("docs", "pgvector", "https://github.com/pgvector/pgvector"),
-          R("docs", "BullMQ (queues, retries)", "https://docs.bullmq.io/"),
-          R("docs", "promptfoo (evals)", "https://www.promptfoo.dev/docs/intro/"),
-          R("docs", "Langfuse (traces, cost)", "https://langfuse.com/docs"),
+          R("docs", "Sentence-Transformers docs", "https://www.sbert.net/"),
+          R("docs", "FAISS wiki", "https://github.com/facebookresearch/faiss/wiki"),
+          R("docs", "FastAPI tutorial", "https://fastapi.tiangolo.com/tutorial/"),
+          R("docs", "pytest: get started", "https://docs.pytest.org/en/stable/getting-started.html"),
+          R("docs", "Gemini API docs", "https://ai.google.dev/gemini-api/docs"),
+          R("docs", "Docker: get started", "https://docs.docker.com/get-started/"),
           R("course", "DeepLearning.AI short courses (free)", "https://www.deeplearning.ai/short-courses/"),
         ],
       },
       {
-        id: "oss", title: "Project 4 — Open source", when: "Jan – Aug", shared: "GSoC track",
-        desc: "Work in someone else's codebase: reproduce an issue, write the failing test, fix it, and go through review. Count it as a project on your resume with links to the merged PRs.",
+        id: "baaz", title: "Project 2 — BaaZ: route risk + live group rides", when: "1 Feb – 31 Mar",
+        desc: "Your own idea and your strongest project: a React map, a Node API, MongoDB and a C++ risk engine. The README and the code tell different stories (a Java backend sits beside the Node one), so map it first, name the path the app really uses and document the other. Then test the risk engine, deploy it, and add live group rides for your riding group.",
+        topics: ["Map frontend, Node API, C++ core, Java backend", "Name the main backend; document the other", "Risk formula: derive it on paper", "Unit tests: JS risk engine + C++ core", "One command to run it all (Docker Compose)", "Deploy frontend + API", "Live group ride over WebSockets", "Reconnects + last-known position", "Load test with 200 fake riders", "Ride with your group, collect feedback"],
+        ask: [
+          "Walk me through what happens from typing two places to seeing coloured segments.",
+          "Why is part of the engine in C++, and how does the app call it?",
+          "How does the socket server scale past one machine?",
+          "A rider loses network for 5 minutes. What does everyone else see?",
+        ],
+        resources: [
+          R("docs", "OSRM routing API", "https://project-osrm.org/docs/v5.24.0/api/"),
+          R("docs", "Leaflet reference", "https://leafletjs.com/reference.html"),
+          R("docs", "Open-Meteo elevation API (free)", "https://open-meteo.com/en/docs/elevation-api"),
+          R("docs", "Mongoose docs", "https://mongoosejs.com/docs/"),
+          R("docs", "Jest: getting started", "https://jestjs.io/docs/getting-started"),
+          R("docs", "GoogleTest primer (C++ tests)", "https://google.github.io/googletest/primer.html"),
+          R("docs", "Docker Compose", "https://docs.docker.com/compose/"),
+          R("docs", "Socket.IO docs", "https://socket.io/docs/v4/"),
+          R("docs", "Socket.IO Redis adapter (scaling)", "https://socket.io/docs/v4/redis-adapter/"),
+          R("docs", "k6 load testing", "https://grafana.com/docs/k6/latest/"),
+        ],
+      },
+      {
+        id: "st", title: "Project 3 — STWebsite: a QA showcase", when: "1–30 Apr", shared: "Also helps placement",
+        desc: "Your e-commerce test target with 5 planted bugs. Turn it into proof that you can test software: test cases from BVA and ECP, an automated API suite that catches all 5 bugs, UI tests, CI on every push, and a written test report. Strong for QA, business-analyst and support roles.",
+        topics: ["Test plan: scope, risks, entry and exit", "Test cases from BVA + ECP", "API tests: Jest + Supertest", "Postman collection + Newman", "UI tests: Playwright", "GitHub Actions CI", "Bug reports for all 5 bugs", "Fix the bugs on a branch; tests go green", "Test report with coverage"],
+        ask: [
+          "How did you pick the boundary values for quantity and price?",
+          "Which bug can't be found from the UI, and why?",
+          "What does your CI do when a test fails?",
+        ],
+        resources: [
+          R("docs", "Supertest (HTTP assertions)", "https://github.com/ladjs/supertest"),
+          R("docs", "Playwright: getting started", "https://playwright.dev/docs/intro"),
+          R("docs", "Postman learning center", "https://learning.postman.com/docs/introduction/overview/"),
+          R("docs", "Running collections with Newman", "https://learning.postman.com/docs/collections/using-newman-cli/command-line-integration-with-newman/"),
+          R("docs", "GitHub Actions: quickstart", "https://docs.github.com/en/actions/get-started/quickstart"),
+        ],
+      },
+      {
+        id: "vidhaan", title: "Project 4 — Vidhaan: understand, credit, extend", when: "1 May – 15 Jun",
+        desc: "Your MCA mini-project: legal research with BM25 retrieval and a real evaluation. The README names another author, so keep that credit, learn the system well enough to defend it, and add one feature that is clearly yours in your own pull request. Lighter work, because NET mocks peak in these weeks.",
+        topics: ["Map the pipeline: sources → passages → BM25 → answer", "BM25 on paper", "Read EVALUATION.md: Recall@5, MRR", "Run the evals yourself", "Credit the author in your fork's README", "Add one feature of your own", "Your PR: problem, change, evals before and after"],
+        ask: [
+          "Why BM25 here, and when would embeddings do better?",
+          "What do Recall@5 0.83 and MRR 0.61 mean for a user?",
+          "Which part did you build?",
+        ],
+        resources: [
+          R("book", "Introduction to Information Retrieval (free book, Stanford)", "https://nlp.stanford.edu/IR-book/"),
+          R("docs", "Practical BM25: the algorithm and its variables — Elastic", "https://www.elastic.co/blog/practical-bm25-part-2-the-bm25-algorithm-and-its-variables"),
+          R("docs", "Ollama docs", "https://docs.ollama.com/"),
+        ],
+      },
+      {
+        id: "oss", title: "Open source, alongside", when: "Jan – Aug", shared: "Same work as GSoC track",
+        desc: "Work in someone else's codebase: reproduce an issue, write the failing test, fix it, and go through review. List it on your resume with links to the merged PRs.",
         topics: ["1 primary org (from the GSoC track)", "Reproduce → failing test → fix", "5+ merged PRs by June", "Write up each PR in 5 lines"],
         resources: [
           R("yt", "Complete remote job primer + live open-source contribution — Harkirat Singh", "https://www.youtube.com/watch?v=ilQSmBpd6jQ"),
@@ -150,16 +151,16 @@ window.TRACKS = [
       {
         id: "ship", title: "Ship & show each project", when: "End of every project",
         desc: "A project nobody can see doesn't count. Each one gets a live link, a README a stranger understands in a minute, a demo video and two posts about what you learned.",
-        topics: ["README: problem, demo GIF, architecture, decisions, limits", "Live URL with demo data", "Resume line you can defend", "2 LinkedIn posts per project", "Case-study page", "Pin it on GitHub"],
+        topics: ["README: problem, demo GIF, architecture, decisions, limits", "Live URL with demo data", "Resume line you can defend", "2 LinkedIn posts per project", "Pin it on GitHub"],
         resources: [
           R("docs", "Resume guide — Tech Interview Handbook", "https://www.techinterviewhandbook.org/resume/"),
           R("docs", "Make a README", "https://www.makeareadme.com/"),
         ],
       },
       {
-        id: "sell", title: "Sell it: freelance + remote jobs", when: "1 Mar – 15 Jun", shared: "Placement track",
-        desc: "Turn the projects into money. Lead with one clear offer to local businesses, use fixed-price packages, and take an advance. In parallel, apply to funded startups for remote roles. Where a startup sets a take-home assignment, point to your merged open-source PRs as well.",
-        topics: ["One-line offer: booking + payments + chat bot", "40 outreach messages a month", "Fixed-price packages", "Written scope + 50% advance", "Remote roles: Wellfound, YC Work at a Startup", "Referrals + cold emails to funded startups"],
+        id: "sell", title: "Sell it: freelance + remote jobs", when: "1 Mar – 15 Jun", shared: "Also helps placement",
+        desc: "Turn the projects into money. Two clear offers to small businesses and institutes, fixed-price packages and an advance. In parallel, apply to funded startups for remote roles. Where a startup sets a take-home assignment, point to your merged open-source PRs as well.",
+        topics: ["Offer 1: an AI assistant on a client's documents", "Offer 2: full-stack web apps with maps or bookings", "40 outreach messages a month", "Fixed-price packages + 50% advance", "Remote roles: Wellfound, YC Work at a Startup", "Referrals + cold emails to funded startups"],
         resources: [
           R("yt", "The only freelancing video you need — Harkirat Singh", "https://www.youtube.com/watch?v=BYOUNRy_ukw"),
           R("yt", "Step-by-step roadmap to a remote developer job — Harkirat Singh", "https://www.youtube.com/watch?v=Zs5xzQvmgl8"),
@@ -347,7 +348,7 @@ window.TRACKS = [
         ],
       },
       {
-        id: "u1", title: "Unit 1 · Discrete Structures & Optimization", when: "Jan, week 1–2", shared: "GATE: Engineering Mathematics",
+        id: "u1", title: "Unit 1 · Discrete Structures & Optimization", when: "Jan, week 1–2", shared: "Reused later in GATE: Engineering Maths",
         desc: "Logic, sets, counting and graphs overlap with GATE. Optimization (LPP, transportation, assignment, PERT/CPM) is NET-only.",
         topics: ["Propositional and predicate logic", "Sets, relations, functions", "Counting and recurrences", "Graph theory", "Boolean algebra", "Linear programming and simplex", "Transportation and assignment", "PERT/CPM"],
         resources: [
@@ -358,7 +359,7 @@ window.TRACKS = [
         ],
       },
       {
-        id: "u2", title: "Unit 2 · Computer System Architecture", when: "Jan, week 2–3", shared: "GATE: Digital Logic + COA",
+        id: "u2", title: "Unit 2 · Computer System Architecture", when: "Jan, week 2–3", shared: "Reused later in GATE: Digital Logic + COA",
         desc: "Digital logic, data representation, CPU and pipelining, memory hierarchy and I/O.",
         topics: ["Digital logic circuits", "Data representation", "Register transfer and micro-operations", "CPU organisation", "Pipelining", "Memory hierarchy and cache", "I/O, interrupts, DMA", "Multiprocessors"],
         resources: [
@@ -377,7 +378,7 @@ window.TRACKS = [
         ],
       },
       {
-        id: "u4", title: "Unit 4 · Database Management Systems", when: "Feb, week 1", shared: "GATE: Databases · Placement: CS core",
+        id: "u4", title: "Unit 4 · Database Management Systems", when: "Feb, week 1", shared: "Reused later in GATE + placement",
         desc: "ER model, relational algebra, SQL, normalisation, transactions and indexing — also asked in every placement interview.",
         topics: ["ER model", "Relational algebra and calculus", "SQL", "Normalisation", "Transactions and concurrency", "Indexing, B and B+ trees", "Data warehousing and mining", "NoSQL basics"],
         resources: [
@@ -387,7 +388,7 @@ window.TRACKS = [
         ],
       },
       {
-        id: "u5", title: "Unit 5 · System Software & Operating Systems", when: "Feb, week 2", shared: "GATE: Operating Systems · Placement: CS core",
+        id: "u5", title: "Unit 5 · System Software & Operating Systems", when: "Feb, week 2", shared: "Reused later in GATE + placement",
         desc: "Assemblers, linkers and loaders, plus processes, scheduling, deadlock, memory and file systems.",
         topics: ["Assemblers, linkers, loaders, macros", "Processes and threads", "CPU scheduling", "Synchronisation", "Deadlock", "Memory and virtual memory", "File systems", "Unix/Linux basics"],
         resources: [
@@ -405,7 +406,7 @@ window.TRACKS = [
         ],
       },
       {
-        id: "u7", title: "Unit 7 · Data Structures & Algorithms", when: "Feb, week 4", shared: "GATE: Programming & DS + Algorithms · Placement: DSA",
+        id: "u7", title: "Unit 7 · Data Structures & Algorithms", when: "Feb, week 4", shared: "Reused later in GATE + placement",
         desc: "Arrays to graphs, complexity, sorting and searching, greedy, DP and divide and conquer.",
         topics: ["Arrays, stacks, queues, lists", "Trees and heaps", "Graphs", "Complexity analysis", "Sorting and searching", "Hashing", "Greedy", "Dynamic programming"],
         resources: [
@@ -415,7 +416,7 @@ window.TRACKS = [
         ],
       },
       {
-        id: "u8", title: "Unit 8 · Theory of Computation & Compilers", when: "Mar, week 1", shared: "GATE: TOC + Compiler Design",
+        id: "u8", title: "Unit 8 · Theory of Computation & Compilers", when: "Mar, week 1", shared: "Reused later in GATE: TOC + Compilers",
         desc: "Automata, grammars, Turing machines and decidability, then lexing, parsing and code generation.",
         topics: ["Finite automata and regular expressions", "Context-free grammars and PDA", "Turing machines", "Decidability", "Lexical analysis", "Parsing (LL, LR)", "Syntax-directed translation", "Code generation and optimisation"],
         resources: [
@@ -425,7 +426,7 @@ window.TRACKS = [
         ],
       },
       {
-        id: "u9", title: "Unit 9 · Data Communication & Networks", when: "Mar, week 2", shared: "GATE: Computer Networks · Placement: CS core",
+        id: "u9", title: "Unit 9 · Data Communication & Networks", when: "Mar, week 2", shared: "Reused later in GATE + placement",
         desc: "Signals and encoding, OSI/TCP-IP, routing, transport, security, and mobile, cloud and IoT basics.",
         topics: ["Signals and encoding", "OSI and TCP/IP models", "Data link and MAC", "IP addressing and routing", "TCP and UDP", "Application layer (DNS, HTTP)", "Network security", "Mobile, cloud and IoT"],
         resources: [
@@ -494,7 +495,7 @@ window.TRACKS = [
         ],
       },
       {
-        id: "dsa", title: "DSA, solo first", when: "Daily, Jan – Mar", shared: "NET unit 7 · GATE",
+        id: "dsa", title: "DSA, solo first", when: "Daily, Jan – Mar", shared: "Same topics as NET unit 7",
         desc: "25 minutes alone before any hint. Climb the pattern ladder; Mediums come back after 10 solo Easies in a row.",
         topics: ["Arrays and prefix sums", "Strings and hashing", "Two pointers", "Sliding window", "Binary search", "Stack", "Linked list", "Recursion and backtracking", "Trees", "Heaps", "Graphs", "Dynamic programming"],
         resources: [
@@ -506,7 +507,7 @@ window.TRACKS = [
         ],
       },
       {
-        id: "sql", title: "SQL", when: "3 a week, Jan – Mar", shared: "NET unit 4",
+        id: "sql", title: "SQL", when: "3 a week, Jan – Mar", shared: "Same topics as NET unit 4",
         desc: "Analyst roles live on SQL. Re-solve LeetCode SQL 50 from memory, then joins, window functions and case studies.",
         topics: ["SELECT, WHERE, ORDER BY", "Joins", "GROUP BY and HAVING", "Subqueries and CTEs", "Window functions", "Case-study queries"],
         resources: [
@@ -516,7 +517,7 @@ window.TRACKS = [
         ],
       },
       {
-        id: "core", title: "CS core", when: "Jan – Feb", shared: "NET units 4, 5, 9",
+        id: "core", title: "CS core", when: "Jan – Feb", shared: "Same topics as NET units 4, 5, 9",
         desc: "DBMS, OS, networks and OOP: 10 rapid-fire questions per subject, 8 right to pass.",
         topics: ["DBMS interview questions", "OS interview questions", "Networks interview questions", "OOP pillars", "Python internals"],
         resources: [
@@ -538,8 +539,8 @@ window.TRACKS = [
         ],
       },
       {
-        id: "projects", title: "Projects you can defend", when: "From Feb", shared: "Projects track",
-        desc: "Put only rebuilt projects on the resume: Project 1 from March, BaaZ v2 from late April. Explain the architecture and any file line by line, live, under cross-questioning.",
+        id: "projects", title: "Projects you can defend", when: "From Feb", shared: "Built in Projects track",
+        desc: "Talk about each project once it is polished: CU Assistant from February, BaaZ from April, STWebsite from May, Vidhaan with its author credited. Explain the architecture and any file line by line, under cross-questioning.",
         topics: ["Architecture in 2 minutes", "Why each tech choice", "What breaks at scale", "Which part AI wrote, and what you understand of it"],
         resources: [
           R("yt", "How to explain your project in an interview", yt("how to explain your project in a technical interview")),
@@ -628,7 +629,7 @@ window.TRACKS = [
         ],
       },
       {
-        id: "math", title: "Engineering Mathematics", when: "Jul – Aug 2027", shared: "NET unit 1",
+        id: "math", title: "Engineering Mathematics", when: "Jul – Aug 2027", shared: "Discrete half already studied in NET unit 1",
         desc: "Discrete maths, linear algebra, calculus, probability and statistics.",
         topics: ["Logic, sets, relations", "Groups and lattices", "Graphs: connectivity, matching, colouring", "Counting and recurrences", "Matrices and eigenvalues", "LU decomposition", "Limits, continuity, integration", "Probability, distributions, Bayes"],
         resources: [
@@ -639,7 +640,7 @@ window.TRACKS = [
         ],
       },
       {
-        id: "dl", title: "Digital Logic", when: "Aug 2027", shared: "NET unit 2",
+        id: "dl", title: "Digital Logic", when: "Aug 2027", shared: "Already studied in NET unit 2",
         desc: "Boolean algebra and minimisation, combinational and sequential circuits, number representation.",
         topics: ["Boolean algebra", "K-maps and minimisation", "Combinational circuits", "Sequential circuits", "Fixed and floating point"],
         resources: [
@@ -648,7 +649,7 @@ window.TRACKS = [
         ],
       },
       {
-        id: "coa", title: "Computer Organization & Architecture", when: "Aug 2027", shared: "NET unit 2",
+        id: "coa", title: "Computer Organization & Architecture", when: "Aug 2027", shared: "Already studied in NET unit 2",
         desc: "Instructions and addressing, ALU and control unit, memory hierarchy and cache, I/O, pipelining.",
         topics: ["Instructions and addressing modes", "ALU and data path", "Hardwired and microprogrammed control", "Cache mapping", "Memory hierarchy", "Interrupts and DMA", "Pipelining and hazards"],
         resources: [
@@ -657,7 +658,7 @@ window.TRACKS = [
         ],
       },
       {
-        id: "pds", title: "Programming & Data Structures", when: "Sep 2027", shared: "NET unit 7",
+        id: "pds", title: "Programming & Data Structures", when: "Sep 2027", shared: "Already studied in NET unit 7",
         desc: "Programming in C, recursion, arrays, stacks, queues, linked lists, trees, BSTs, heaps, graphs.",
         topics: ["C programming and pointers", "Recursion", "Arrays, stacks, queues", "Linked lists", "Trees and BSTs", "Binary heaps", "Graphs"],
         resources: [
@@ -667,7 +668,7 @@ window.TRACKS = [
         ],
       },
       {
-        id: "algo", title: "Algorithms", when: "Sep 2027", shared: "NET unit 7",
+        id: "algo", title: "Algorithms", when: "Sep 2027", shared: "Already studied in NET unit 7",
         desc: "Searching, sorting, hashing, complexity, greedy, DP, divide and conquer, graph algorithms.",
         topics: ["Asymptotic analysis", "Searching, sorting, hashing", "Greedy", "Dynamic programming", "Divide and conquer", "Graph traversals", "Minimum spanning trees", "Shortest paths"],
         resources: [
@@ -676,7 +677,7 @@ window.TRACKS = [
         ],
       },
       {
-        id: "toc", title: "Theory of Computation", when: "Oct 2027", shared: "NET unit 8",
+        id: "toc", title: "Theory of Computation", when: "Oct 2027", shared: "Already studied in NET unit 8",
         desc: "Regular languages and automata, CFGs and PDAs, pumping lemma, Turing machines and undecidability.",
         topics: ["Regular expressions and finite automata", "Context-free grammars and PDA", "Pumping lemma", "Turing machines", "Undecidability"],
         resources: [
@@ -685,7 +686,7 @@ window.TRACKS = [
         ],
       },
       {
-        id: "cd", title: "Compiler Design", when: "Oct 2027", shared: "NET unit 8",
+        id: "cd", title: "Compiler Design", when: "Oct 2027", shared: "Already studied in NET unit 8",
         desc: "Lexing, parsing, syntax-directed translation, runtime environments, intermediate code, local optimisation and data-flow analyses.",
         topics: ["Lexical analysis", "Parsing", "Syntax-directed translation", "Runtime environments", "Intermediate code", "Local optimisation", "Liveness and constant propagation"],
         resources: [
@@ -693,7 +694,7 @@ window.TRACKS = [
         ],
       },
       {
-        id: "os", title: "Operating Systems", when: "Nov 2027", shared: "NET unit 5",
+        id: "os", title: "Operating Systems", when: "Nov 2027", shared: "Already studied in NET unit 5",
         desc: "System calls, processes and threads, synchronisation, deadlock, scheduling, memory and virtual memory, file systems.",
         topics: ["System calls", "Processes, threads, IPC", "Concurrency and synchronisation", "Deadlock", "CPU and I/O scheduling", "Memory and virtual memory", "File systems"],
         resources: [
@@ -702,7 +703,7 @@ window.TRACKS = [
         ],
       },
       {
-        id: "db", title: "Databases", when: "Nov 2027", shared: "NET unit 4",
+        id: "db", title: "Databases", when: "Nov 2027", shared: "Same topics as NET unit 4",
         desc: "ER model, relational algebra, tuple calculus, SQL, constraints and normal forms, indexing, transactions.",
         topics: ["ER model", "Relational algebra and tuple calculus", "SQL", "Normal forms", "File organisation, B/B+ trees", "Transactions and concurrency control"],
         resources: [
@@ -710,7 +711,7 @@ window.TRACKS = [
         ],
       },
       {
-        id: "cn", title: "Computer Networks", when: "Dec 2027", shared: "NET unit 9",
+        id: "cn", title: "Computer Networks", when: "Dec 2027", shared: "Already studied in NET unit 9",
         desc: "Layering, switching, data link and MAC, routing, IPv4, CIDR and NAT, TCP flow and congestion control, DNS and HTTP.",
         topics: ["Layering and switching", "Error detection and MAC", "Distance-vector and link-state routing", "IPv4, CIDR, NAT", "TCP flow and congestion control", "Sockets, DNS, HTTP"],
         resources: [

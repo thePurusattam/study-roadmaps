@@ -43,10 +43,11 @@
   function whenText(it) {
     if (!it) return "All dates passed";
     const start = daysTo(it.from);
-    if (start > 1) return `in ${start} days`;
-    if (start === 1) return "tomorrow";
-    if (start === 0) return "today";
-    return "now, until " + fmt(it.to, { day: "numeric", month: "short" });
+    const verb = it.to ? "starts" : "due";
+    if (start > 1) return `${verb} in ${start} days`;
+    if (start === 1) return `${verb} tomorrow`;
+    if (start === 0) return `${verb} today`;
+    return "on now, until " + fmt(it.to, { day: "numeric", month: "short" });
   }
 
   // ── resources ──
@@ -157,7 +158,7 @@
       <span><i style="background:var(--done)"></i>Done</span>
       <span><i style="background:var(--node-sub);box-shadow:0 0 0 3px var(--progress)"></i>In progress</span>
       <span><i style="background:var(--skip)"></i>Skipped</span>
-      <span><span class="chip shared">Shared</span>covered in another track too</span>
+      <span><span class="chip shared">Blue tag</span>the same topic sits in another track: study it once</span>
     </div>`;
     const rows = t.sections.map(s => {
       const half = Math.ceil(s.topics.length / 2);
