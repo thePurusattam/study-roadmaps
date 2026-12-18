@@ -5,8 +5,11 @@
 category: GEN        # GEN / EWS / OBC / SC / ST / PwBD — only used for age relaxation
 relaxation_years: { GEN: 0, EWS: 0, OBC: 3, SC: 5, ST: 5, PwBD: 10 }
 home_state: West Bengal
+has_net: false       # set true once you clear UGC-NET: Assistant Professor posts then count as "You qualify"
+has_bed: false       # B.Ed
 
-# A government notice counts as a match when its text has one of these…
+# ── Government ──
+# A notice counts as "You qualify" when its text has one of these…
 gov_qualifies:
   - '\bMCA\b'
   - '\bBCA\b'
@@ -17,73 +20,94 @@ gov_qualifies:
   - '\bgraduation\b'
   - '\bgraduates?\b'
   - 'post ?graduat'
-  - '\bPG\b'
   - 'computer science'
-  - '\bIT\b'
 # …and is dropped when its title has one of these.
 gov_exclude:
   - 'result'
   - 'admit card'
   - 'answer key'
   - 'syllabus'
+  - 'exam (date|schedule|city|pattern)'
   - 'cut ?off'
   - 'merit list'
+  - 'score ?card'
+  - 'notification soon'
+  - 'expected'
+  - 'cancel'
+  - 'selection panel'
+  - 'nil selection'
+  - 'shortlist'
+  - 'interview schedule'
+  - 'career progression'
+  - 'corrigendum'
+  - 'list of (candidates|selected)|provisional|postponed|application status|representation|question paper|final list|waiting list|selected candidates|document verification'
+  - 'yojana|scheme|scholarship|admission'
+  - 'closed|postpone|pstpone|counselling|\bbills?\b|final panel|minister|edu min|transfer|dispute|\bpause|on hold|litigation|schedule for|select list|^union public service commission'
+  - 'TET\b|eligibility test'
+  - 'D\.?El\.?Ed'
   - 'nurs'
   - 'MBBS'
-  - 'medical officer'
-  - 'pharmac'
+  - 'medical officer|staff nurse|pharmac|lab technician'
   - '\bLLB\b|law officer|judicial|civil judge'
-  - 'B\.?Ed'
   - 'driver'
-  - 'constable'
+  - 'constable|home guard|police'
   - 'agniveer|agnipath'
   - 'sports quota'
   - 'apprentice'
-  - 'ITI\b'
+  - '\bITI\b'
   - 'stenographer'
+  - 'group d\b'
+  - 'MTS\b|multi.?tasking'
 
-# Private jobs: keep when the title matches one of these…
-private_keywords:
+# Senior posts dropped from Government (not Teaching):
+gov_senior: 'director|\bdean\b|vice president|\bchief\b|centre head|senior manager|general manager|\bDGM\b|\bAGM\b|deputy manager|registrar|controller|\bCEO\b|\bCFO\b|senior research fellow|post.?doc|\bNPDF\b|consultant'
+# Posts close to your field get a "Computer / IT" tag and rank higher:
+gov_it: 'computer|\bIT\b|information technology|programmer|software|data|\bAI\b|artificial|cyber|technical assistant|scientist|engineer|\bNIC\b|NIELIT|C-?DAC|\bSO\b|specialist officer|\bMCA\b|\bBCA\b|application support'
+
+# ── Teaching ── (government or private) a job is "teaching" when its title matches:
+teaching: 'professor|lecturer|faculty|teacher|\bPGT\b|\bTGT\b|tutor|instructor|trainer|teaching|academic|educator|mentor'
+# and it's about your subject when its text matches:
+teaching_subject: 'computer|\bMCA\b|\bBCA\b|\bIT\b|information technology|python|data science|programming|artificial intelligence|\bAI\b|machine learning|coding|software'
+# Teaching titles about another subject are dropped:
+teaching_other: 'chinese|english|hindi|sanskrit|urdu|bengali|french|german|physics|chemistry|biology|zoology|botany|math|commerce|economics|history|geography|political|sociology|psychology|education\b|music|\bart\b|yoga|physical education|agricultur|\blaw\b|nursing|medical|pharma|ayurved|library|librarian|ECCE|pre-?primary|primary teacher'
+# Professor posts that need a PhD + years of teaching are dropped:
+teaching_senior: '(?<!assistant )(?<!assistant\s)\bprofessor\b(?!.*assistant)|associate professor|\bprincipal\b|\bHOD\b'
+needs_net_title: 'assistant professor'
+needs_net: 'UGC.?NET|\bNET\b|\bSET\b|\bSLET\b|Ph\.?\s?D'
+needs_bed: 'B\.?\s?Ed\b'
+
+# ── Private ──
+roles:                         # title must match one (role fit)
   - python
-  - fastapi
-  - django
-  - react
-  - node
-  - full ?stack
-  - back ?end
-  - front ?end
-  - software (engineer|developer)
-  - \bSDE\b
-  - developer
-  - machine learning
-  - \bML\b
-  - \bAI\b
-  - data (analyst|scientist|engineer)
-  - business analyst
-  - \bQA\b|test engineer|tester
-  - pre-?sales
-  - graduate engineer trainee|\bGET\b
-  - trainee
-  - fresher
-# …and drop it when the title or text has one of these.
-private_exclude:
-  - senior
-  - '\bsr\.?\b'
-  - lead
-  - manager
-  - principal
-  - staff
-  - architect
-  - director
-  - head of
-  - '\b([4-9]|1[0-9])\+? ?(yrs|years)'
-# Good locations (remote jobs always pass).
-locations_ok: [remote, india, kolkata, west bengal, chandigarh, mohali, bengaluru, bangalore, hyderabad, pune, noida, gurugram, delhi, work from home, wfh, anywhere]
+  - fastapi|django|flask
+  - react|next\.?js|front ?end
+  - node|express|back ?end
+  - full ?stack|mern
+  - software (engineer|developer)|\bSDE\b|developer|programmer
+  - machine learning|\bML\b|\bAI\b|\bLLM\b|gen ?ai|deep learning|computer vision|\bNLP\b
+  - data (analyst|scientist|engineer)|analytics
+  - business analyst|product analyst
+  - \bQA\b|test engineer|tester|automation test
+  - pre-?sales|solutions? engineer|technical support|support engineer
+  - graduate engineer trainee|\bGET\b|trainee
+fresher_text: 'new grad|fresher|entry.?level|recent graduates?|early career|campus hir|\b0\s*[-–to]+\s*[12]\s*(yrs|years)|no experience required|batch of 202[5-7]|202[5-7] (batch|graduates|pass.?outs?)'
+fresher_signals: 'junior|\bjr\.?\b|intern|trainee|graduate|entry.?level|associate|fresher|new grad|early career|campus|\b0\s*[-–to]+\s*[12]\s*(yrs|years)|\bI\b$|\b1\b$'
+skills: [python, fastapi, django, flask, react, javascript, typescript, node, express, mongodb, sql, postgres, machine learning, deep learning, pytorch, tensorflow, llm, rag, langchain, pandas, numpy, docker, git, rest api, html, css, java, c\+\+]
+private_exclude: 'sales|recruit|talent|\bHR\b|human resource|marketing|finance|accountant|account (manager|executive)|legal|product manag|\bAM\b|AM/M|compliance|operations|\bmanagement\b|growth|customer success|\bsenior\b|\bsr\.?\b|\blead\b|manager|principal|\bstaff\b|architect|director|head of|\bvp\b|\bIII\b|\bIV\b'
+too_much_experience: '(?<![-–\d])(?<!- )(?<!to )\b([2-9]|1[0-9])\s*\+?\s*(?:(?:-|–|to)\s*\d+\s*)?(yrs|years)|(minimum|at least|min\.?)\s*(of\s*)?([2-9])\s*(yrs|years)'
+level_too_high: '(engineer|developer|\bSDE\b|scientist|analyst)[\s,_-]*(2|3|4|II|III|IV)\b|level[\s_-]*[3-9]|\bL[3-9]\b'
+india_ok: 'india|kolkata|west bengal|chandigarh|mohali|panchkula|bengaluru|bangalore|hyderabad|pune|noida|gurugram|gurgaon|delhi|mumbai|chennai|ahmedabad|jaipur|indore|kochi|bhubaneswar|remote.?india'
+remote_ok: 'worldwide|anywhere|global|asia|apac|\bIST\b|india|no restriction'
+remote_blocked: '\b(US|USA|U\.S\.|United States|Canada|UK|United Kingdom|Europe|EU|EMEA|Germany|Americas|LATAM|Brazil|Australia)\b'
+min_score: 55                  # 0–100; lower shows more private jobs
 
-# Search words for the private job APIs.
+# Search words for Adzuna / Jooble (need free keys).
 private_queries:
   - python developer fresher
   - software engineer fresher
   - machine learning engineer fresher
   - full stack developer fresher
+  - data analyst fresher
   - business analyst fresher
+  - python trainer
+  - computer science faculty

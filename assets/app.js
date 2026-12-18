@@ -163,7 +163,7 @@
   }
   document.addEventListener("keydown", e => {
     if (e.key === "/" && !/input|textarea/i.test(document.activeElement.tagName)) {
-      const q = $("#q");
+      const q = $("#q") || $("#jq");
       if (q) { e.preventDefault(); q.focus(); } else { location.hash = "#/"; setTimeout(() => $("#q") && $("#q").focus(), 50); }
     }
   });
@@ -400,7 +400,7 @@
 
   // ── export / import ──
   $("#export-btn").addEventListener("click", () => {
-    const blob = new Blob([JSON.stringify({ version: 1, saved: new Date().toISOString(), progress }, null, 2)], { type: "application/json" });
+    const blob = new Blob([JSON.stringify({ version: 1, saved: new Date().toISOString(), progress, jobs: { apps: jstate.apps, note: jstate.note } }, null, 2)], { type: "application/json" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
     a.download = "roadmap-progress.json";
@@ -413,7 +413,9 @@
     try {
       const data = JSON.parse(await f.text());
       if (!data || typeof data.progress !== "object") throw new Error("bad file");
-      progress = data.progress; save(); route(); toast("Progress imported");
+      progress = data.progress; save();
+      if (data.jobs && typeof data.jobs.apps === "object") { jstate.apps = data.jobs.apps; if (data.jobs.note) jstate.note = data.jobs.note; jsave(); }
+      route(); toast("Progress imported");
     } catch { toast("That file isn't a progress export"); }
     e.target.value = "";
   });
@@ -423,96 +425,227 @@
   }
 
   // ── jobs: jobs.json is written twice a day by the GitHub Action in .github/workflows/jobs.yml ──
-  const JSTORE = "jobs.state.v1";
+  const JSTORE = "jobs.state.v2";
   let jstate = {};
   try { jstate = JSON.parse(localStorage.getItem(JSTORE) || "{}"); } catch { jstate = {}; }
-  const jsave = () => { try { localStorage.setItem(JSTORE, JSON.stringify(jstate)); } catch {} };
-  jstate.marks = jstate.marks || {}; jstate.view = jstate.view || { kind: "govt", hideDone: true, onlyEligible: false };
+  jstate.apps = jstate.apps || {};          // id → { status, at, job }
+  jstate.view = Object.assign({ tab: "foryou", sort: "best", chip: "all", q: "" }, jstate.view || {});
+  jstate.known = jstate.known || null;      // ids seen on the previous visit (null = first visit)
   jstate.note = jstate.note ?? "Hi, I'm Purusattam Mandal, an MCA (AI & ML) student at Chandigarh University (BCA 2023), graduating in 2027. I build with Python, FastAPI, React and Node.js, and I'd like to apply for this role.";
-  let jobsData = null;
-  const SEARCHES = [
-    ["LinkedIn · Easy Apply, entry level, last 24 h", "https://www.linkedin.com/jobs/search/?keywords=python%20OR%20%22software%20engineer%22%20OR%20%22machine%20learning%22&location=India&f_E=1%2C2&f_TPR=r86400&f_AL=true"],
-    ["LinkedIn · Remote, entry level", "https://www.linkedin.com/jobs/search/?keywords=python%20developer&location=India&f_E=1%2C2&f_WT=2&f_TPR=r604800"],
-    ["Naukri · Python / ML, 0–1 yr", "https://www.naukri.com/python-developer-machine-learning-jobs?experience=0&jobAge=3"],
-    ["Naukri · Kolkata, fresher", "https://www.naukri.com/fresher-jobs-in-kolkata?experience=0&jobAge=3"],
-    ["Unstop · Jobs", "https://unstop.com/jobs"],
-    ["Internshala · Fresher jobs", "https://internshala.com/fresher-jobs/"],
-    ["NCS · Govt portal", "https://www.ncs.gov.in/"],
-    ["Employment News", "https://www.employmentnews.gov.in/"],
+  const jsave = () => { try { localStorage.setItem(JSTORE, JSON.stringify(jstate)); } catch {} };
+  let jobsData = null, jshown = 25, jvisitKnown = null, jprompt = null;
+
+  const KIND = { govt: { label: "Government", icon: "🏛", color: "#2b78e4" }, teaching: { label: "Teaching", icon: "🎓", color: "#9334e6" }, private: { label: "Private", icon: "💼", color: "#e8710a" } };
+  const STATUSES = [["saved", "Saved"], ["applied", "Applied"], ["interview", "Interview"], ["offer", "Offer"], ["rejected", "Rejected"], ["hidden", "Not for me"]];
+  const STATUS_LABEL = Object.fromEntries(STATUSES);
+  const BOARDS = [
+    ["Private", [
+      ["LinkedIn · Easy Apply, entry level, 24 h", "https://www.linkedin.com/jobs/search/?keywords=python%20OR%20%22software%20engineer%22%20OR%20%22machine%20learning%22&location=India&f_E=1%2C2&f_TPR=r86400&f_AL=true"],
+      ["LinkedIn · Remote, entry level", "https://www.linkedin.com/jobs/search/?keywords=python%20developer&location=India&f_E=1%2C2&f_WT=2&f_TPR=r604800"],
+      ["Naukri · Python / ML, 0–1 yr", "https://www.naukri.com/python-developer-machine-learning-jobs?experience=0&jobAge=3"],
+      ["Naukri · Kolkata, fresher", "https://www.naukri.com/fresher-jobs-in-kolkata?experience=0&jobAge=3"],
+      ["Unstop · Jobs", "https://unstop.com/jobs"],
+      ["Internshala · Fresher jobs", "https://internshala.com/fresher-jobs/"],
+      ["Wellfound · Startup jobs", "https://wellfound.com/location/india"],
+    ]],
+    ["Teaching", [
+      ["LinkedIn · CS faculty, India", "https://www.linkedin.com/jobs/search/?keywords=%22assistant%20professor%22%20computer%20science&location=India&f_TPR=r604800"],
+      ["Naukri · Computer faculty", "https://www.naukri.com/computer-science-faculty-jobs?jobAge=7"],
+      ["Naukri · Python / coding trainer", "https://www.naukri.com/python-trainer-jobs?experience=0&jobAge=7"],
+      ["LinkedIn · Teaching assistant, data / AI", "https://www.linkedin.com/jobs/search/?keywords=%22teaching%20assistant%22%20data%20science&location=India&f_TPR=r604800"],
+    ]],
+    ["Government", [
+      ["NCS · National Career Service", "https://www.ncs.gov.in/"],
+      ["Employment News", "https://www.employmentnews.gov.in/"],
+      ["UGC-NET · NTA", "https://ugcnet.nta.ac.in/"],
+    ]],
   ];
-  const ago = iso => { if (!iso) return ""; const h = Math.round((Date.now() - new Date(iso)) / 3600000); return h < 1 ? "just now" : h < 24 ? h + " h ago" : Math.round(h / 24) + " days ago"; };
+
+  const jstatus = id => (jstate.apps[id] || {}).status;
+  const isNew = j => jvisitKnown && !jvisitKnown.has(j.id);
+  const daysLeft = j => j.last_date ? daysTo(j.last_date) : null;
+  const ago = iso => { if (!iso) return ""; const h = Math.round((Date.now() - new Date(iso)) / 3600000); return h < 1 ? "just now" : h < 24 ? h + " h ago" : Math.round(h / 24) + " d ago"; };
+  const rank = j => (j.sector === "Private" ? (j.score || 50) : ({ eligible: 88, check: 60, later: 45 }[j.verdict] || 50)) + (j.official ? 4 : 0) + (j.it ? 8 : 0) + (isNew(j) ? 6 : 0)
+    + (daysLeft(j) != null && daysLeft(j) <= 7 ? 8 : 0);
+  const calLink = j => {
+    const d = j.last_date.replace(/-/g, ""), e = new Date(day(j.last_date).getTime() + DAY), e2 = `${e.getFullYear()}${String(e.getMonth() + 1).padStart(2, "0")}${String(e.getDate()).padStart(2, "0")}`;
+    return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent("Last date: " + j.title.slice(0, 80))}&dates=${d}/${e2}&details=${encodeURIComponent(j.url)}`;
+  };
+
+  // For you: private jobs that fit well, notices you qualify for, and computer / IT notices worth a check
+  const forYou = j => j.sector === "Private" ? (j.score || 0) >= 65 : j.verdict === "eligible" || (j.verdict === "check" && (j.it || j.kind === "teaching"));
+
+  function jobPool() {
+    const live = jobsData ? jobsData.jobs || [] : [];
+    const ids = new Set(live.map(j => j.id));
+    // applications keep a copy of the job, so they stay listed after it drops out of jobs.json
+    const gone = Object.entries(jstate.apps).filter(([id, a]) => a.job && !ids.has(id)).map(([, a]) => ({ ...a.job, expired: true }));
+    return [...live, ...gone];
+  }
+
+  function jobFilter(all) {
+    const v = jstate.view, q = v.q.trim().toLowerCase();
+    let list = all.filter(j => !j.expired);
+    if (v.tab === "foryou") list = list.filter(j => !jstatus(j.id) && forYou(j));
+    else if (v.tab !== "apps") list = list.filter(j => j.kind === v.tab && jstatus(j.id) !== "hidden" && !["applied", "interview", "offer", "rejected"].includes(jstatus(j.id)));
+    if (v.tab === "apps") list = all.filter(j => jstatus(j.id) && (v.chip === "all" ? jstatus(j.id) !== "hidden" : jstatus(j.id) === v.chip));
+    else if (v.chip !== "all") {
+      const c = v.chip;
+      list = list.filter(j => c === "eligible" ? j.verdict === "eligible" : c === "check" ? j.verdict === "check" : c === "later" ? j.verdict === "later"
+        : c === "remote" ? j.remote : c === "india" ? !j.remote || /india/i.test(j.location || "") : c === "intern" ? j.intern
+        : c === "nointern" ? !j.intern : c === "it" ? j.it : c === "closing" ? daysLeft(j) != null && daysLeft(j) <= 7 : c === "new" ? isNew(j) : true);
+    }
+    if (q) { const words = q.split(/\s+/); list = list.filter(j => words.every(w => [j.title, j.org, j.location, j.source, ...(j.why || [])].join(" ").toLowerCase().includes(w))); }
+    const by = {
+      best: (a, b) => rank(b) - rank(a),
+      new: (a, b) => (b.first_seen || "").localeCompare(a.first_seen || "") || rank(b) - rank(a),
+      closing: (a, b) => (daysLeft(a) ?? 9999) - (daysLeft(b) ?? 9999),
+      recent: (a, b) => ((jstate.apps[b.id] || {}).at || "").localeCompare((jstate.apps[a.id] || {}).at || ""),
+    };
+    return list.sort(by[v.tab === "apps" ? "recent" : v.sort] || by.best);
+  }
+
+  function jobCard(j) {
+    const k = KIND[j.kind] || KIND.private, st = jstatus(j.id), left = daysLeft(j), app = jstate.apps[j.id];
+    const verdict = j.sector === "Private"
+      ? `<span class="score" title="How well it fits your profile">${j.score || "—"}% match</span>`
+      : j.verdict === "eligible" ? `<span class="chip ok">You qualify</span>` : j.verdict === "later" ? (j.flags || []).map(f => `<span class="chip later">${esc(f)}</span>`).join("") : `<span class="chip warn">Check eligibility</span>`;
+    const deadline = j.last_date ? `<span class="dl ${left <= 3 ? "hot" : left <= 7 ? "warm" : ""}">⏳ ${left < 0 ? "Closed" : left === 0 ? "Closes today" : left === 1 ? "Closes tomorrow" : `${left} days left`} · ${esc(fmt(j.last_date, { day: "numeric", month: "short" }))}</span>` : "";
+    const meta = [j.org, j.location, j.salary].filter(Boolean).map(esc).join(" · ");
+    return `<li class="job ${st ? "st-" + st : ""} ${j.expired ? "expired" : ""}" data-id="${esc(j.id)}" style="--k:${k.color}">
+      <div class="job-top">
+        <span class="kind">${k.icon} ${k.label}</span>
+        ${verdict}
+        ${isNew(j) ? `<span class="chip new">New</span>` : ""}
+        ${j.official ? `<span class="chip">Official</span>` : ""}${j.it ? `<span class="chip">Computer / IT</span>` : ""}${j.direct ? `<span class="chip">Company site</span>` : ""}${j.intern ? `<span class="chip">Internship</span>` : ""}
+        ${st ? `<span class="chip st">${esc(STATUS_LABEL[st])}${app && app.at ? " · " + esc(fmt(app.at.slice(0, 10), { day: "numeric", month: "short" })) : ""}</span>` : ""}
+      </div>
+      <h3><a href="${esc(j.url)}" target="_blank" rel="noopener" data-open>${esc(j.title)}</a></h3>
+      ${meta ? `<p class="job-meta">${meta}</p>` : ""}
+      ${deadline || (j.why || []).length ? `<p class="job-why">${deadline}${(j.why || []).map(w => `<span>${esc(w)}</span>`).join("")}</p>` : ""}
+      <div class="job-actions">
+        ${j.expired ? `<span class="muted">No longer listed</span>` : `<a class="btn" href="${esc(j.url)}" target="_blank" rel="noopener" data-open>Apply ↗</a>`}
+        <label class="status-pick"><span class="sr">Status</span><select data-status>
+          <option value="">${st ? "Clear status" : "Track…"}</option>
+          ${STATUSES.map(([v, l]) => `<option value="${v}" ${st === v ? "selected" : ""}>${l}</option>`).join("")}
+        </select></label>
+        <button class="icon-btn" data-copy title="Copy your apply note">📋<span>Note</span></button>
+        ${j.last_date && left >= 0 ? `<a class="icon-btn" href="${calLink(j)}" target="_blank" rel="noopener" title="Add the last date to Google Calendar">📅<span>Remind</span></a>` : ""}
+        <button class="icon-btn" data-share title="Share">↗<span>Share</span></button>
+      </div>
+      ${jprompt === j.id ? `<div class="did-apply">Did you apply? <button class="btn" data-quick="applied">Yes, applied</button><button class="btn ghost" data-quick="saved">Save for later</button><button class="btn ghost" data-quick="">Not now</button></div>` : ""}
+      <p class="job-src">${esc(j.source)}${(j.also || []).length ? " · also on " + esc(j.also.slice(0, 3).join(", ")) : ""} · found ${esc(fmt(j.first_seen, { day: "numeric", month: "short" }))}</p>
+    </li>`;
+  }
 
   function renderJobs() {
     renderNav("jobs");
-    const v = jstate.view, d = jobsData;
-    if (!d) { $("#app").innerHTML = `<section class="hero"><h1>Jobs</h1><p>Loading…</p></section>`; return; }
-    const all = d.jobs || [];
-    const todayIso = new Date().toISOString().slice(0, 10);
-    const list = all.filter(j => (v.kind === "all" || j.kind === v.kind)
-      && !(v.hideDone && ["applied", "hidden"].includes(jstate.marks[j.id]))
-      && !(v.onlyEligible && j.verdict !== "eligible"))
-      .sort((a, b) => (b.first_seen || "").localeCompare(a.first_seen || "") || (a.verdict === "eligible" ? -1 : 1) - (b.verdict === "eligible" ? -1 : 1));
-    const count = k => all.filter(j => j.kind === k && !jstate.marks[j.id]).length;
-    const applied = Object.values(jstate.marks).filter(x => x === "applied").length;
-    const card = j => {
-      const m = jstate.marks[j.id], left = j.last_date ? daysTo(j.last_date) : null;
-      return `<li class="job ${m || ""}" data-id="${esc(j.id)}">
-        <div class="job-top">
-          <span class="chip ${j.verdict === "eligible" ? "ok" : "warn"}">${j.verdict === "eligible" ? "You qualify" : "Check eligibility"}</span>
-          ${j.first_seen === todayIso ? `<span class="chip new">New</span>` : ""}
-          ${j.official ? `<span class="chip">Official site</span>` : ""}
-          <span class="job-src">${esc(j.source)} · found ${esc(fmt(j.first_seen, { day: "numeric", month: "short" }))}</span>
-        </div>
-        <h3><a href="${esc(j.url)}" target="_blank" rel="noopener" data-apply>${esc(j.title)}</a></h3>
-        <p class="job-meta">${esc(j.org || "")}${j.location ? " · " + esc(j.location) : ""}${j.last_date ? ` · <b class="${left <= 5 ? "due" : ""}">Last date ${esc(fmt(j.last_date))}${left >= 0 ? ` (${left} days)` : ""}</b>` : ""}</p>
-        <p class="job-why">${esc((j.why || []).join(" · "))}</p>
-        <div class="job-actions">
-          <a class="btn" href="${esc(j.url)}" target="_blank" rel="noopener" data-apply>Open &amp; apply ↗</a>
-          <button class="btn ghost" data-copy>Copy my note</button>
-          <button class="btn ghost" data-mark="applied">${m === "applied" ? "✓ Applied" : "Mark applied"}</button>
-          <button class="btn ghost" data-mark="hidden">${m === "hidden" ? "Hidden" : "Not for me"}</button>
-        </div>
-      </li>`;
+    const v = jstate.view;
+    if (!jobsData) {
+      $("#app").innerHTML = `<section class="hero jobs-hero"><h1>Jobs</h1><p>Loading the latest list…</p></section><ul class="jobs">${"<li class='job skel'></li>".repeat(4)}</ul>`;
+      return;
+    }
+    if (!jvisitKnown) {
+      jvisitKnown = jstate.known ? new Set(jstate.known) : null;
+      jstate.known = (jobsData.jobs || []).map(j => j.id).slice(0, 4000); jsave();
+    }
+    const all = jobPool(), live = all.filter(j => !j.expired);
+    const open = live.filter(j => !jstatus(j.id));
+    const counts = {
+      foryou: open.filter(forYou).length,
+      govt: open.filter(j => j.kind === "govt").length, teaching: open.filter(j => j.kind === "teaching").length, private: open.filter(j => j.kind === "private").length,
+      apps: Object.values(jstate.apps).filter(a => a.status && a.status !== "hidden").length,
     };
-    const src = Object.entries(d.sources || {});
+    const nNew = jvisitKnown ? live.filter(isNew).length : 0;
+    const closing = open.filter(j => daysLeft(j) != null && daysLeft(j) >= 0 && daysLeft(j) <= 7).sort((a, b) => daysLeft(a) - daysLeft(b));
+    const stat = s => Object.values(jstate.apps).filter(a => a.status === s).length;
+    const chips = {
+      foryou: [["all", "All"], ["new", "New"], ["closing", "Closing in 7 days"]],
+      govt: [["all", "All"], ["it", "Computer / IT"], ["eligible", "You qualify"], ["check", "Check eligibility"], ["closing", "Closing soon"], ["new", "New"]],
+      teaching: [["all", "All"], ["eligible", "You qualify"], ["later", "Needs NET / B.Ed"], ["check", "Check"], ["new", "New"]],
+      private: [["all", "All"], ["india", "India"], ["remote", "Remote"], ["intern", "Internships"], ["nointern", "Jobs only"], ["new", "New"]],
+      apps: [["all", "All"], ...STATUSES.filter(([s]) => s !== "hidden"), ["hidden", "Not for me"]],
+    }[v.tab];
+    if (!chips.some(([c]) => c === v.chip)) v.chip = "all";
+    const list = jobFilter(all);
+    const tabs = [["foryou", "For you"], ["govt", "🏛 Government"], ["teaching", "🎓 Teaching"], ["private", "💼 Private"], ["apps", "My applications"]];
+    const src = Object.entries(jobsData.sources || {});
+
     $("#app").innerHTML = `
-      <section class="hero">
+      <section class="hero jobs-hero">
         <h1>Jobs</h1>
-        <p>New government notices you qualify for and fresher-level jobs, collected twice a day (7:13 and 19:13). ${d.updated ? "Last run " + esc(ago(d.updated)) + "." : "First run hasn't happened yet."}${d.age ? ` Age checks use ${d.age} years, ${esc(d.category)} category.` : " Age limits aren't checked until the DOB secret is added."}</p>
+        <p>Government notices you qualify for, computer-science teaching posts and fresher jobs, checked twice a day.
+          ${jobsData.updated ? `<span class="muted">Updated ${esc(ago(jobsData.updated))}.</span>` : `<span class="muted">The first run hasn't happened yet.</span>`}
+          ${jobsData.age ? "" : `<span class="muted">Age limits are checked once the DOB secret is added.</span>`}</p>
+        <div class="jstats">
+          <button data-go="foryou:new"><b>${nNew}</b><span>new since last visit</span></button>
+          <button data-go="foryou:closing"><b>${closing.length}</b><span>closing within 7 days</span></button>
+          <button data-go="apps:applied"><b>${stat("applied")}</b><span>applied</span></button>
+          <button data-go="apps:interview"><b>${stat("interview")}</b><span>interviews</span></button>
+        </div>
       </section>
-      <div class="filters job-filters">
-        ${[["govt", "Government", count("govt")], ["private", "Private", count("private")], ["all", "All", count("govt") + count("private")]].map(([k, l, n]) => `<button aria-pressed="${v.kind === k}" data-kind="${k}">${l} · ${n}</button>`).join("")}
-        <label class="chk"><input type="checkbox" id="j-elig" ${v.onlyEligible ? "checked" : ""}> Only “You qualify”</label>
-        <label class="chk"><input type="checkbox" id="j-done" ${v.hideDone ? "checked" : ""}> Hide applied &amp; hidden</label>
-        <span class="job-count">${applied} applied</span>
+      <div class="jbar">
+        <nav class="jtabs" role="tablist">${tabs.map(([k, l]) => `<button role="tab" aria-selected="${v.tab === k}" data-tab="${k}">${l}<span>${counts[k]}</span></button>`).join("")}</nav>
+        <div class="jtools">
+          <input id="jq" type="search" placeholder="Search title, organisation, city…  ( / )" value="${esc(v.q)}" autocomplete="off" aria-label="Search jobs">
+          ${v.tab === "apps" ? "" : `<select id="jsort" aria-label="Sort">${[["best", "Best match"], ["new", "Newest"], ["closing", "Closing soon"]].map(([k, l]) => `<option value="${k}" ${v.sort === k ? "selected" : ""}>${l}</option>`).join("")}</select>`}
+        </div>
+        <div class="filters jchips">${chips.map(([k, l]) => `<button aria-pressed="${v.chip === k}" data-chip="${k}">${l}</button>`).join("")}</div>
       </div>
-      ${list.length ? `<ul class="jobs">${list.map(card).join("")}</ul>` : `<p class="empty">Nothing here yet${d.updated ? " — new jobs show up after the next run" : ""}.</p>`}
-      <div class="home-grid">
+      ${v.tab === "foryou" && closing.length && v.chip === "all" && !v.q ? `<div class="closing"><h2>Closing soon</h2><div class="closing-row">${closing.slice(0, 10).map(j => `<a href="${esc(j.url)}" target="_blank" rel="noopener" style="--k:${KIND[j.kind].color}"><b>${daysLeft(j) === 0 ? "Today" : daysLeft(j) + " d"}</b><span>${esc(j.title)}</span></a>`).join("")}</div></div>` : ""}
+      ${v.tab === "private" && !["Adzuna (Indian boards)", "Jooble (Indian boards)"].some(k => (jobsData.sources[k] || {}).ok) ? `<div class="tip"><b>Only remote and big-company jobs so far.</b> Indian job boards (Naukri, Shine, TimesJobs and more, through Adzuna and Jooble) switch on with two free keys — sign up at <a href="https://developer.adzuna.com/signup" target="_blank" rel="noopener">developer.adzuna.com</a> and <a href="https://jooble.org/api/about" target="_blank" rel="noopener">jooble.org/api/about</a>, then add them as repository secrets <code>ADZUNA_APP_ID</code>, <code>ADZUNA_APP_KEY</code> and <code>JOOBLE_KEY</code>.</div>` : ""}
+      ${v.tab === "apps" ? `<div class="pipeline">${STATUSES.filter(([s]) => s !== "hidden").map(([s, l]) => `<button data-chip="${s}" aria-pressed="${v.chip === s}"><b>${stat(s)}</b>${l}</button>`).join('<i aria-hidden="true">→</i>')}</div>` : ""}
+      ${list.length ? `<ul class="jobs">${list.slice(0, jshown).map(jobCard).join("")}</ul>
+        ${list.length > jshown ? `<button class="btn ghost more" id="jmore">Show ${Math.min(25, list.length - jshown)} more of ${list.length - jshown}</button>` : ""}`
+        : `<div class="empty-box">${v.tab === "apps" ? "Nothing tracked yet. Use <b>Track…</b> on any job to save it or mark it applied — it stays here even after the listing goes." : v.q || v.chip !== "all" ? "No jobs match these filters." : "Nothing here right now — new jobs land after the next run (7:13 and 19:13)."}</div>`}
+      <div class="home-grid jtoolsgrid">
         <section class="panel">
           <div class="panel-head"><h2>Search the big boards</h2><span>filters already set</span></div>
-          <div class="link-row">${SEARCHES.map(([l, u]) => `<a class="btn ghost" href="${u}" target="_blank" rel="noopener">${esc(l)} ↗</a>`).join("")}</div>
+          ${BOARDS.map(([g, links]) => `<h4>${g}</h4><div class="link-row">${links.map(([l, u]) => `<a class="btn ghost" href="${u}" target="_blank" rel="noopener">${esc(l)} ↗</a>`).join("")}</div>`).join("")}
         </section>
         <section class="panel">
-          <div class="panel-head"><h2>Your apply note</h2><span>“Copy my note” copies this</span></div>
-          <textarea id="j-note" rows="5">${esc(jstate.note)}</textarea>
+          <div class="panel-head"><h2>Your apply note</h2><span>📋 copies it</span></div>
+          <textarea id="j-note" rows="6">${esc(jstate.note)}</textarea>
+          <p class="muted small">Paste it into the form's message or cover-letter box, then tweak the role name.</p>
         </section>
       </div>
-      <details class="note"><summary><b>Sources</b> — ${src.filter(([, s]) => s.ok).length} of ${src.length} working</summary>
-        <ul class="src-list">${src.map(([k, s]) => `<li class="${s.ok ? "ok" : "bad"}"><b>${esc(k)}</b> ${s.n} items ${s.err ? "· " + esc(s.err) : ""}</li>`).join("")}</ul>
-        <p>Add or remove sources in <code>jobs/sources.yml</code>; change the filters in <code>jobs/profile.yml</code>.</p>
+      <details class="note"><summary><b>Sources</b> · ${src.filter(([, s]) => s.ok).length} of ${src.length} working</summary>
+        <ul class="src-list">${src.map(([k, s]) => `<li class="${s.ok ? "ok" : "bad"}"><b>${esc(k)}</b> ${s.n} items${s.err ? " · " + esc(s.err) : ""}</li>`).join("")}</ul>
+        <p>Change sources in <code>jobs/sources.yml</code> and what counts as a match in <code>jobs/profile.yml</code> (set <code>has_net: true</code> once you clear UGC-NET).</p>
       </details>`;
-    const app = $("#app");
-    app.querySelectorAll("[data-kind]").forEach(b => b.onclick = () => { v.kind = b.dataset.kind; jsave(); renderJobs(); });
-    $("#j-elig").onchange = e => { v.onlyEligible = e.target.checked; jsave(); renderJobs(); };
-    $("#j-done").onchange = e => { v.hideDone = e.target.checked; jsave(); renderJobs(); };
+    wireJobs(list);
+    const act = $(".jtabs [aria-selected=true]"); if (act) act.scrollIntoView({ inline: "center", block: "nearest" });
+  }
+
+  function setStatus(id, s) {
+    const j = jobPool().find(x => x.id === id);
+    if (!s) delete jstate.apps[id];
+    else jstate.apps[id] = { status: s, at: new Date().toISOString(), job: j ? { ...j, expired: undefined } : (jstate.apps[id] || {}).job };
+    jsave();
+  }
+
+  function wireJobs(list) {
+    const app = $("#app"), v = jstate.view;
+    const rerender = (keepFocus) => { const y = window.scrollY; renderJobs(); window.scrollTo(0, y); if (keepFocus) { const q = $("#jq"); q.focus(); q.setSelectionRange(q.value.length, q.value.length); } };
+    app.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { v.tab = b.dataset.tab; v.chip = "all"; jshown = 25; jsave(); rerender(); });
+    app.querySelectorAll("[data-chip]").forEach(b => b.onclick = () => { v.chip = v.chip === b.dataset.chip ? "all" : b.dataset.chip; jshown = 25; jsave(); rerender(); });
+    app.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { const [t, c] = b.dataset.go.split(":"); v.tab = t; v.chip = c; jshown = 25; jsave(); renderJobs(); $(".jbar").scrollIntoView({ block: "start" }); });
+    let tmr; $("#jq").oninput = e => { clearTimeout(tmr); tmr = setTimeout(() => { v.q = e.target.value; jshown = 25; jsave(); rerender(true); }, 180); };
+    const so = $("#jsort"); if (so) so.onchange = e => { v.sort = e.target.value; jsave(); rerender(); };
+    const more = $("#jmore"); if (more) more.onclick = () => { jshown += 25; rerender(); };
     $("#j-note").oninput = e => { jstate.note = e.target.value; jsave(); };
     app.querySelectorAll(".job").forEach(li => {
-      const id = li.dataset.id;
-      li.querySelectorAll("[data-mark]").forEach(b => b.onclick = () => { const k = b.dataset.mark; if (jstate.marks[id] === k) delete jstate.marks[id]; else jstate.marks[id] = k; jsave(); renderJobs(); });
+      const id = li.dataset.id, j = list.find(x => x.id === id);
+      li.querySelector("[data-status]").onchange = e => { setStatus(id, e.target.value); if (e.target.value) toast(e.target.value === "hidden" ? "Hidden — find it under My applications" : "Moved to " + STATUS_LABEL[e.target.value]); rerender(); };
       li.querySelector("[data-copy]").onclick = async () => { try { await navigator.clipboard.writeText(jstate.note); toast("Note copied — paste it into the form"); } catch { toast("Couldn't copy"); } };
-      li.querySelectorAll("[data-apply]").forEach(a => a.addEventListener("click", () => setTimeout(() => toast("Applied? Tap “Mark applied” when done"), 400)));
+      li.querySelector("[data-share]").onclick = async () => {
+        try { if (navigator.share) await navigator.share({ title: j.title, url: j.url }); else { await navigator.clipboard.writeText(j.title + "\n" + j.url); toast("Link copied"); } } catch {}
+      };
+      li.querySelectorAll("[data-open]").forEach(a => a.addEventListener("click", () => { if (!jstatus(id) || jstatus(id) === "saved") setTimeout(() => { jprompt = id; rerender(); }, 300); }));
+      li.querySelectorAll("[data-quick]").forEach(b => b.onclick = () => { jprompt = null; if (b.dataset.quick) { setStatus(id, b.dataset.quick); toast(b.dataset.quick === "applied" ? "Nice — tracked under My applications" : "Saved"); } rerender(); });
     });
   }
+
   function loadJobs() {
     fetch("jobs.json?ts=" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.json() : { jobs: [], sources: {} })
       .catch(() => ({ jobs: [], sources: {} }))
@@ -524,7 +657,10 @@
     const [, id, part, sub] = (location.hash || "#/").split("/");
     const t = TRACKS.find(x => x.id === id);
     $("#drawer").classList.remove("open"); $("#scrim").hidden = true;
-    if (id === "jobs") { if (!jobsData) loadJobs(); renderJobs(); window.scrollTo(0, 0); return; }
+    if (id === "jobs") {
+      if (["foryou", "govt", "teaching", "private", "apps"].includes(part)) { jstate.view.tab = part; jstate.view.chip = "all"; }
+      if (!jobsData) loadJobs(); renderJobs(); window.scrollTo(0, 0); return;
+    }
     if (!t) { renderHome(); window.scrollTo(0, 0); return; }
     const tab = part === "timeline" || part === "resources" ? part : "roadmap";
     renderTrack(t, tab);

@@ -1,28 +1,37 @@
-# Where the crawler looks. A source that fails is skipped and marked red on the Jobs page;
-# fix or delete its line here.
+# Where the crawler looks. A source that fails is skipped and shown red on the Jobs page
+# (Sources box); fix or delete its line here.
 
-# RSS feeds of government-job notices (titles + links).
+# RSS feeds of government-job notices.
 gov_feeds:
-  - { name: FreeJobAlert, url: "https://www.freejobalert.com/feed/" }
   - { name: SarkariExam, url: "https://www.sarkariexam.com/feed" }
 
-# Google News searches (last 7 days, India).
+# Google News searches (India). Teaching searches are tagged teaching.
 gov_news:
   - 'recruitment notification MCA apply online when:7d'
   - 'recruitment BCA OR MCA eligible apply online when:7d'
-  - '(NIELIT OR CDAC OR ISRO OR DRDO OR NIC) recruitment when:7d'
-  - 'West Bengal recruitment graduate apply online when:7d'
-  - '(SSC OR IBPS OR SBI OR RBI OR UPSC) notification graduate when:7d'
+  - '(NIELIT OR CDAC OR ISRO OR DRDO OR NIC OR BEL OR ECIL) recruitment apply when:10d'
+  - 'West Bengal recruitment graduate apply online when:10d'
+  - '(SSC OR IBPS OR SBI OR RBI OR UPSC OR LIC) notification graduate apply when:7d'
+  - 'scientist OR "technical assistant" OR "programmer" recruitment computer science when:10d'
+teach_news:
+  - '"assistant professor" computer science recruitment when:14d'
+  - '(KVS OR NVS OR EMRS OR "army public school") PGT computer science recruitment when:14d'
+  - '"guest lecturer" OR "guest faculty" computer science recruitment when:14d'
+  - '(WBCSC OR WBSSC OR "college service commission") recruitment when:14d'
+  - '"computer teacher" OR "computer instructor" recruitment apply when:14d'
 
-# Official pages: every new link whose text looks like a recruitment notice is picked up.
+# (SBI and RBI block bots; the news searches cover them.)
+# Official pages: each new recruitment link is picked up with the text around it.
 gov_pages:
   - { name: UPSC, url: "https://upsc.gov.in/recruitment/recruitment-advertisement" }
-  - { name: IBPS, url: "https://www.ibps.in/" }
   - { name: ISRO, url: "https://www.isro.gov.in/Careers.html" }
-  - { name: DRDO, url: "https://www.drdo.gov.in/drdo/careers" }
   - { name: C-DAC, url: "https://www.cdac.in/index.aspx?id=current_jobs" }
-  - { name: NIELIT, url: "https://www.nielit.gov.in/recruitments" }
-  - { name: RBI, url: "https://www.rbi.org.in/Scripts/Vacancies.aspx" }
-  - { name: SBI, url: "https://sbi.co.in/web/careers/current-openings" }
-  - { name: WBPSC, url: "https://psc.wb.gov.in/" }
-  - { name: BEL, url: "https://bel-india.in/job-notifications/" }
+  - { name: NIELIT, url: "https://www.nielit.gov.in/content/recruitment" }
+
+# Company career boards (public APIs). India locations only; ranked like other private jobs.
+# Add a company by its board name: greenhouse → boards.greenhouse.io/<name>, lever → jobs.lever.co/<name>,
+# ashby → jobs.ashbyhq.com/<name>.
+boards:
+  greenhouse: [hackerrank, druva, groww, rubrik, mongodb, databricks, gitlab, cloudflare, elastic, intercom]
+  lever: [paytm, cred, meesho, zeta]
+  ashby: [sarvam, atlan, deel]
